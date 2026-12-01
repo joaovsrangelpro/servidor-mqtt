@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+*.pt
+*.onnx
+.pio/
+.build/
+.DS_Store
+/.vscode/c_cpp_properties.json
+/.vscode/launch.json
+config/*.local.*
+firmware/esp32/hardware.local.h
+*.local.csv

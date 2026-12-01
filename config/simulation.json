@@ -1,0 +1,32 @@
+{
+  "mode": "SIMULATION",
+  "simulated_values": true,
+  "control_hz": 40,
+  "serial": {"port": null, "profile": "simulation", "baud": 115200, "timeout_s": 0.025},
+  "drive": {
+    "wheel_radius_m": 0.05, "track_m": 0.30, "gear_ratio": 1, "encoder_cpr": 1024,
+    "max_linear_mps": 0.48, "max_angular_radps": 2.0, "max_wheel_mps": 0.62,
+    "accel_mps2": 1.8, "pwm_max": 0.85, "kp": 0.9, "ki": 0.22, "kd": 0.0,
+    "stall_s": 0.65, "channels": [-1, 1]
+  },
+  "joints": {
+    "pa": {"channel": 0, "min": 10, "max": 165, "initial": 80, "safe": 80, "speed_deg_s": 150, "inverted": false},
+    "avanco": {"channel": 1, "min": 15, "max": 155, "initial": 30, "safe": 30, "speed_deg_s": 130, "inverted": true},
+    "elevacao": {"channel": 2, "min": 20, "max": 155, "initial": 125, "safe": 125, "speed_deg_s": 135, "inverted": false}
+  },
+  "presets": {
+    "HOME": {"pa": 80, "avanco": 30, "elevacao": 125},
+    "READY": {"pa": 40, "avanco": 30, "elevacao": 120},
+    "COLLECT": {"pa": 30, "avanco": 30, "elevacao": 120},
+    "TRANSPORT": {"pa": 95, "avanco": 30, "elevacao": 125},
+    "RELEASE": {"pa": 25, "avanco": 30, "elevacao": 125}
+  },
+  "sweep": [{"pa": 30}, {"avanco": 115}, {"elevacao": 50}, {"avanco": 32}, {"elevacao": 120}],
+  "forbidden_joint_regions": [],
+  "navigation": {
+    "drop_xy": [0.25, 0], "explore_xy": [[0.55, 0.30], [1.35, 0.40], [0.45, -0.40]], "require_round": true, "obstacle_m": 0.14, "collect_m": 0.25,
+    "align_rad": 0.075, "cruise": 0.55, "search_turn": 0.35, "target_timeout_s": 0.65,
+    "waypoint_m": 0.13, "phase_timeout_s": 45, "bearing_limit_rad": 0.54
+  },
+  "vision": {"confidence": 0.60, "hfov_deg": 65, "stable_frames": 2, "class_map": {}}
+}

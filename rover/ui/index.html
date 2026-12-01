@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="rover-control" content="__CONTROL_TOKEN__">
+  <title>Ground station · rover03</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div><p class="context">ENG4061 / PUC-Rio</p><h1>Ground station <span>rover03</span></h1></div>
+    <div class="actions">
+      <span id="connection" class="indicator">MQTT desconectado</span>
+      <button id="stop" class="stop">Parada de emergência</button>
+    </div>
+  </header>
+  <main>
+    <div id="notice" role="status" hidden></div>
+    <section class="cameras" aria-label="Câmeras">
+      <article>
+        <div class="heading"><h2>POV do rover</h2><span id="video-status" class="meta">Sem sinal</span></div>
+        <div class="camera" id="pov"><span>Fonte indisponível</span></div>
+        <div class="video-control">
+          <span id="whip-status">Retransmissão desativada</span>
+          <button id="whip" disabled>Ativar WHIP</button>
+        </div>
+      </article>
+      <article>
+        <div class="heading"><h2>Arena</h2><a id="arena-link" class="meta" target="_blank" rel="noopener" hidden>Abrir câmera</a><span id="round-status" class="meta">Sem rodada</span></div>
+        <div class="camera" id="arena"><span>Fonte indisponível</span></div>
+        <div class="arena-time"><span id="time">—</span><span id="score" class="meta">Pontuação —</span></div>
+      </article>
+    </section>
+    <section class="operator" aria-label="Operação">
+      <article class="teleop">
+        <div class="heading"><h2>Teleoperação</h2></div>
+        <div class="modes" aria-label="Modo solicitado">
+          <button data-mode="MANUAL">Manual</button>
+          <button data-mode="AUTONOMO">Autônomo</button>
+        </div>
+        <p id="autonomy" role="status" hidden>Navegação em curso. O rover exige modo autônomo nesta etapa.</p>
+        <div class="drive">
+          <button data-drive="ArrowUp" aria-label="Avançar">↑</button>
+          <button data-drive="ArrowLeft" aria-label="Girar à esquerda">←</button>
+          <button data-drive="ArrowDown" aria-label="Recuar">↓</button>
+          <button data-drive="ArrowRight" aria-label="Girar à direita">→</button>
+        </div>
+        <label class="speed">Limite manual <output id="speed-value">45%</output>
+          <input type="range" id="speed" min="10" max="100" value="45">
+        </label>
+        <p class="hint">Segure uma seta ou o botão de habilitação do gamepad.</p>
+        <p id="last-command" class="hint" role="status" hidden></p>
+        <div class="sim-actions" hidden>
+          <button data-simulation="rearm">Rearmar simulação</button>
+          <button data-simulation="capture">Confirmar coleta</button>
+          <button data-simulation="safe">Posição segura</button>
+        </div>
+      </article>
+      <article>
+        <div class="heading"><h2>Pá e vassoura</h2></div>
+        <form id="arm">
+          <label>Junta
+            <select name="joint"><option value="pa">Rotação da pá</option><option value="avanco">Avanço da vassoura</option><option value="elevacao">Elevação da vassoura</option></select>
+          </label>
+          <label>Ângulo lógico
+            <input type="number" name="angle" min="0" max="180" step="any" value="80" required>
+          </label>
+          <button type="submit">Mover junta</button>
+        </form>
+        <div class="presets">
+          <button data-preset="HOME">Inicial</button>
+          <button data-preset="READY">Preparar</button>
+          <button data-preset="COLLECT">Coletar</button>
+          <button data-preset="TRANSPORT">Transportar</button>
+          <button data-preset="RELEASE">Descarregar</button>
+        </div>
+      </article>
+      <article>
+        <div class="heading"><h2>Telemetria</h2></div>
+        <dl>
+          <div><dt>Estado</dt><dd id="state">—</dd></div>
+          <div><dt>Modo ativo</dt><dd id="mode">—</dd></div>
+          <div><dt>Bateria</dt><dd id="battery">—</dd></div>
+          <div><dt>AprilTags</dt><dd id="tags">—</dd></div>
+          <div id="sim-state" hidden><dt>Simulação</dt><dd id="sim-detail">—</dd></div>
+        </dl>
+      </article>
+      <article class="events">
+        <div><h2>Detecções</h2><ul id="detections"><li>Nenhuma identificação</li></ul></div>
+        <div><h2>Manifesto da arena</h2><ul id="manifest"><li>Sem manifesto</li></ul></div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

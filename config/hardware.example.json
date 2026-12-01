@@ -1,0 +1,131 @@
+{
+  "mode": "HARDWARE",
+  "simulated_values": false,
+  "control_hz": null,
+  "serial": {
+    "port": null,
+    "profile": null,
+    "baud": null,
+    "timeout_s": null
+  },
+  "drive": {
+    "wheel_radius_m": null,
+    "track_m": null,
+    "gear_ratio": null,
+    "encoder_cpr": null,
+    "max_linear_mps": null,
+    "max_angular_radps": null,
+    "max_wheel_mps": null,
+    "accel_mps2": null,
+    "pwm_max": null,
+    "kp": null,
+    "ki": null,
+    "kd": null,
+    "stall_s": null,
+    "channels": null
+  },
+  "joints": {
+    "pa": {
+      "channel": null,
+      "min": null,
+      "max": null,
+      "initial": null,
+      "safe": null,
+      "speed_deg_s": null,
+      "inverted": null
+    },
+    "avanco": {
+      "channel": null,
+      "min": null,
+      "max": null,
+      "initial": null,
+      "safe": null,
+      "speed_deg_s": null,
+      "inverted": null
+    },
+    "elevacao": {
+      "channel": null,
+      "min": null,
+      "max": null,
+      "initial": null,
+      "safe": null,
+      "speed_deg_s": null,
+      "inverted": null
+    }
+  },
+  "presets": {
+    "HOME": {
+      "pa": null,
+      "avanco": null,
+      "elevacao": null
+    },
+    "READY": {
+      "pa": null,
+      "avanco": null,
+      "elevacao": null
+    },
+    "COLLECT": {
+      "pa": null,
+      "avanco": null,
+      "elevacao": null
+    },
+    "TRANSPORT": {
+      "pa": null,
+      "avanco": null,
+      "elevacao": null
+    },
+    "RELEASE": {
+      "pa": null,
+      "avanco": null,
+      "elevacao": null
+    }
+  },
+  "sweep": [],
+  "forbidden_joint_regions": [],
+  "navigation": {
+    "drop_xy": null,
+    "require_round": null,
+    "obstacle_m": null,
+    "collect_m": null,
+    "align_rad": null,
+    "cruise": null,
+    "search_turn": null,
+    "target_timeout_s": null,
+    "waypoint_m": null,
+    "phase_timeout_s": null,
+    "bearing_limit_rad": null,
+    "explore_xy": null
+  },
+  "vision": {
+    "confidence": 0.6,
+    "hfov_deg": 65,
+    "stable_frames": 2,
+    "class_map": {
+      "cilindro_azul": "cilindro",
+      "cilindro_branco": "cilindro",
+      "cilindro_cinza": "cilindro",
+      "cilindro_preto": "cilindro",
+      "cilindro_vermelho": "cilindro"
+    },
+    "weights": null,
+    "calibration": null,
+    "source": null,
+    "backend": null,
+    "tag_family": null,
+    "tag_size_m": null,
+    "fps": null,
+    "imgsz": null
+  },
+  "hardware": {
+    "confirmed": false,
+    "pi_model": null,
+    "pi_os": null,
+    "esp32_model": null,
+    "motor_model": null,
+    "driver_model": null,
+    "encoder_model": null,
+    "battery_monitor": null,
+    "distance_sensor": null,
+    "camera_model": null
+  }
+}

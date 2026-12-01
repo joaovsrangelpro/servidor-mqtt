@@ -1,0 +1,23 @@
+{
+  "http_port": 8080,
+  "arena_url": null,
+  "arena_kind": "image",
+  "gamepad": {
+    "index": 0,
+    "deadman_button": 4,
+    "linear_axis": 1,
+    "angular_axis": 0,
+    "invert_linear": true,
+    "invert_angular": true,
+    "dead_zone": 0.15
+  },
+  "video": {
+    "listen_ip": "0.0.0.0",
+    "expected_pi_ip": null,
+    "udp_port": 5000,
+    "rtsp_port": 8555,
+    "webrtc_port": 8891,
+    "ice_port": 8190,
+    "api_port": 9997
+  }
+}
