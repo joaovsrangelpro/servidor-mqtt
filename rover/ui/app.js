@@ -137,7 +137,7 @@ for (const button of document.querySelectorAll("[data-mode]")) {
   });
 }
 for (const button of document.querySelectorAll("[data-preset]")) {
-  button.addEventListener("click", () => void control("arm", {preset: button.dataset.preset}));
+  button.addEventListener("click", () => void control("arm_preset", {preset: button.dataset.preset}));
 }
 for (const button of document.querySelectorAll("[data-simulation]")) {
   button.addEventListener("click", () => void control(button.dataset.simulation, {}, "simulation"));
@@ -145,14 +145,14 @@ for (const button of document.querySelectorAll("[data-simulation]")) {
 $("arm").addEventListener("submit", event => {
   event.preventDefault();
   const fields = new FormData(event.currentTarget);
-  void control("arm", {joint: fields.get("joint"), angle: Number(fields.get("angle"))});
+  void control("arm_joint", {joint: fields.get("joint"), angle: Number(fields.get("angle"))});
 });
 $("whip").addEventListener("click", () => void control("whip", {}, "video", {enabled: !current.video.enabled}));
 
-function showCamera(id, url, kind) {
+function showCamera(id, url, kind, reload = false) {
   const region = $(id);
   if (!url) return;
-  if (region.dataset.url !== url) {
+  if (reload || region.dataset.url !== url) {
     const el = document.createElement(kind === "frame" ? "iframe" : "img");
     if (kind === "frame") {
       el.title = id === "pov" ? "Vídeo do rover" : "Vídeo da arena";
@@ -167,6 +167,9 @@ function showCamera(id, url, kind) {
   }
   if (url.startsWith("/") && kind === "image") region.firstChild.src = url + "?t=" + Date.now();
 }
+$("arena-reload").addEventListener("click", () => {
+  if (current) showCamera("arena", current.video.arena_url, current.video.arena_kind, true);
+});
 function fillList(id, results, fallback) {
   $(id).replaceChildren(...(results.length ? results : [fallback]).map(text => {
     const li = document.createElement("li");
@@ -178,7 +181,7 @@ function clock(ms) {
   const seconds = Math.floor(ms / 1000);
   return String(Math.floor(seconds / 60)).padStart(2, "0") + ":" + String(seconds % 60).padStart(2, "0");
 }
-function render(s) {
+function render(s, reconnected) {
   const online = s.connected && s.status === "online";
   $("connection").textContent = s.video_only ? "Teste de vídeo" : !s.connected ? "MQTT desconectado" : online ? "Rover online" : "Rover offline";
   $("connection").classList.toggle("connected", online);
@@ -192,7 +195,7 @@ function render(s) {
   $("battery").textContent = s.battery ?
     [s.battery.pct?.toFixed(0) + "%", s.battery.v?.toFixed(2) + " V", s.battery.i?.toFixed(2) + " A",
      s.battery.simulated ? "simulada" : ""].filter(Boolean).join(" / ") : "—";
-  $("tags").textContent = Object.entries(s.mission?.tags ?? {}).map(([tag, value]) => "#" + tag + " " + value).join(" · ") || "—";
+  $("tags").textContent = (s.mission?.tags ?? []).map(tag => "#" + tag.id + " " + tag.status).join(" · ") || "—";
   $("autonomy").hidden = !online || !["NAVEGACAO", "BUSCA_ARTEFATO"].includes(s.state);
   for (const button of document.querySelectorAll("[data-mode]")) {
     button.setAttribute("aria-pressed", String(online && button.dataset.mode === s.mode));
@@ -202,7 +205,9 @@ function render(s) {
   document.querySelector(".sim-actions").hidden = !s.simulation;
   $("sim-state").hidden = !s.local;
   if (s.local) $("sim-detail").textContent = [s.local.phase, s.local.armed ? "armado" : s.local.fault].join(" / ");
-  const roundStatus = s.arena?.current_ms >= s.arena?.time_limit_ms ? " encerrada" : s.arena?.run ? " em curso" : " pausada";
+  const roundLabels = {IDLE: " aguardando", RUNNING: " em curso", PAUSED: " pausada", DONE: " encerrada"};
+  const roundStatus = s.arena?.void ? " anulada" : s.arena?.current_ms >= s.arena?.time_limit_ms ?
+    roundLabels.DONE : roundLabels[s.arena?.run];
   $("round-status").textContent = s.arena ? "Rodada " + s.arena.round + roundStatus : "Sem rodada";
   $("time").textContent = s.arena ? clock(s.arena.current_ms) + " / " + clock(s.arena.time_limit_ms) : "—";
   $("score").textContent = s.arena ? "Pontuação " + JSON.stringify(s.arena.points) : "Pontuação —";
@@ -217,16 +222,20 @@ function render(s) {
   $("whip-status").textContent = s.video.whip;
   $("video-status").textContent = s.video.local ? (s.simulation ? "Simulado" : "Recebendo vídeo") : "Sem sinal";
   showCamera("pov", s.video.pov, s.video.pov?.startsWith("/") ? "image" : "frame");
-  showCamera("arena", s.video.arena_url, s.video.arena_kind);
-  $("arena-link").hidden = !s.video.arena_url || s.video.arena_url.startsWith("/");
-  if (!$("arena-link").hidden) $("arena-link").href = s.video.arena_url;
+  const arenaUrl = s.video.arena_url;
+  const externalArena = Boolean(arenaUrl && !arenaUrl.startsWith("/"));
+  showCamera("arena", arenaUrl, s.video.arena_kind, externalArena && reconnected);
+  $("arena-link").hidden = $("arena-reload").hidden = !externalArena;
+  if (externalArena) $("arena-link").href = arenaUrl;
 }
 async function refresh() {
   try {
     const response = await fetch("/api/status", {cache: "no-store"});
     if (!response.ok) throw new Error("Ground station indisponível");
-    current = await response.json();
-    render(current);
+    const next = await response.json();
+    const reconnected = next.connected && !current?.connected;
+    current = next;
+    render(current, reconnected);
   } catch {
     current = null;
     release();
@@ -236,5 +245,5 @@ async function refresh() {
     setTimeout(refresh, 350);
   }
 }
-setInterval(updateDrive, 90);
+setInterval(updateDrive, 100);
 void refresh();

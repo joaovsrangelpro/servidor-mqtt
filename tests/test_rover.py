@@ -15,7 +15,7 @@ from rover.agent import DEADMAN_S
 from rover.calibration import analyze, suggest_pi
 from rover.collector import Collector
 from rover.config import JOINTS, load, mqtt_settings, strict_json, validate
-from rover.contract import ARENA_TOPIC, PREFIX, Arena, command
+from rover.contract import ARENA_TOPIC, PREFIX, Arena, decode_command
 from rover.drive import BoardHardware, Drive
 from rover.mqtt import Inbox, MemoryClient, Packet, monitor_packets
 from rover.perception import Detection, Tag, Tracks, View, associate, bearing_for_x
@@ -60,25 +60,25 @@ class ConfigurationTests(TestCase):
 
 class ContractTests(TestCase):
     def test_command_validation(self):
-        self.assertEqual(command("vel", b'{"linear":1,"angular":-1}', 0), (1., -1.))
-        self.assertEqual(command("gripper", b'{"action":"open"}', 0), "RELEASE")
-        self.assertEqual(command("arm", b'{"joint":"pa","angle":40}', 0), {"pa": 40.})
-        self.assertEqual(command("arm", b'{"preset":"HOME"}', 0), "HOME")
-        self.assertIsNone(command("stop", b"", 0))
+        self.assertEqual(decode_command("vel", b'{"linear":1,"angular":-1}', 0), ((1., -1.), None))
+        self.assertEqual(decode_command("gripper", b'{"action":"open"}', 0), ("RELEASE", None))
+        self.assertEqual(decode_command("arm", b'{"joint":"pa","angle":40}', 0), ({"pa": 40.}, None))
+        self.assertEqual(decode_command("arm", b'{"preset":"HOME"}', 0), ("HOME", None))
+        self.assertEqual(decode_command("stop", b"", 0), (None, None))
         for raw in (b'{"linear":true,"angular":0}', b'{"linear":1.1,"angular":0}',
                     b'{"linear":1,"angular":0,"ts":43}', b'{"linear":0,"angular":0,"ts":550}'):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
-                command("vel", raw, 400)
+                decode_command("vel", raw, 400)
 
     def test_arena_clock_and_manifest(self):
         data = round_packet(500)
-        data.update(elapsed_ms=100, time_limit_ms=1000, void=[13], manifest={
-            "11": {"artifact": "cilindro", "detection_points": 10, "discharge_points": 20, "autonomy_bonus": 5},
-            "13": {"artifact": "argola_pequena", "removed": True}})
+        data.update(elapsed_ms=100, time_limit_ms=1000, manifest=[
+            {"tag": 11, "artifact": "cilindro", "detected": 10, "unloaded": 20, "bonus": 5, "removed": None},
+            {"tag": 13, "artifact": "argola_pequena", "removed": 0}])
         a = Arena.decode(json.dumps(data).encode())
         self.assertEqual(a.elapsed(650), 250)
         self.assertEqual(a.elapsed(10_000), 1000)
-        self.assertEqual(replace(a, run=False).elapsed(650), 100)
+        self.assertEqual(replace(a, run="PAUSED").elapsed(650), 100)
         self.assertFalse(a.permits(13, "argola_pequena"))
         self.assertFalse(a.permits(11, "exotico"))
         self.assertEqual(a.manifest[0].autonomy_bonus, 5)
@@ -86,7 +86,7 @@ class ContractTests(TestCase):
     def test_malformed_arena(self):
         data = round_packet(0)
         for change in ({"active": 1}, {"elapsed_ms": -1}, {"manifest": [{"tag": 7}, {"tag": 7}]},
-                       {"void": "13"}, {"points": True}):
+                       {"void": []}, {"points": True}, {"run": True}, {"run": "ON"}, {"manifest": {}}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 Arena.decode(json.dumps(data | change).encode())
 
@@ -453,13 +453,18 @@ class MQTTStationTests(TestCase):
         sim.step()
         recorded = [(topic, payload, qos, retain) for topic, payload, qos, retain in sim.broker.history]
         self.assertIn((PREFIX + "status", b"online", 1, True), recorded)
-        self.assertIn((PREFIX + "state", b"IDLE", 1, True), recorded)
-        self.assertIn((PREFIX + "mode", b"MANUAL", 1, True), recorded)
+        initial = sim.epoch + 25
+        self.assertIn((PREFIX + "state", b'{"ts":1700000000025,"state":"IDLE"}', 1, True), recorded)
+        self.assertIn((PREFIX + "mode", b'{"ts":1700000000025,"mode":"MANUAL"}', 1, True), recorded)
+        self.assertIn((PREFIX + "mission", b'{"ts":1700000000025,"tags":[]}', 1, True), recorded)
         battery = next((json.loads(v), qos, retain) for t, v, qos, retain in recorded if t.endswith("/battery"))
         self.assertEqual(battery[1:], (0, False))
-        self.assertTrue(battery[0]["simulated"])
-        self.assertTrue({"ts", "v", "pct", "i"} <= battery[0].keys())
+        self.assertEqual({"ts", "v", "pct", "i"}, battery[0].keys())
+        self.assertEqual(battery[0]["ts"], initial)
+        self.assertEqual(sim.agent_bus.will, (PREFIX + "status", b"offline", 1, True))
+        self.assertEqual(sim.agent.cfg.mode, "SIMULATION")
         sim.agent_bus.close(abrupt=True)
+        self.assertEqual(sim.broker.history[-1], sim.agent_bus.will)
         self.assertEqual(sim.broker.retained[PREFIX + "status"].payload, b"offline")
         sim.agent_bus.connect()
         sim.step()
@@ -475,7 +480,8 @@ class MQTTStationTests(TestCase):
         sim.broker.publish(PREFIX + "cmd/vel", b'{"linear":0.5,"angular":0}', 0, False)
         sim.step()
         sim.zero()
-        sim.send("vel", linear=.5, angular=0, ts=sim.timestamp-100)
+        expired = json.dumps({"ts": sim.timestamp - 100, "linear": .5, "angular": 0}).encode()
+        sim.broker.publish(PREFIX + "cmd/vel", expired, 0, False)
         sim.step()
         sim.zero()
         sim.send("vel", linear=.5, angular=0)
@@ -495,7 +501,7 @@ class MQTTStationTests(TestCase):
         self.assertEqual(value["tag"], 11)
         self.assertEqual(value["artifact"], "cilindro")
         self.assertEqual(json.loads(sim.broker.retained[PREFIX + "mission"].payload)["tags"],
-                         {"11": "ENCONTRADA"})
+                         [{"id": 11, "status": "ENCONTRADA"}])
 
     def test_stale_retained_velocity_and_station_dispatch(self):
         sim = Scenario()

@@ -78,6 +78,83 @@ Na ground station, instale MediaMTX 1.21.4 ou compatível. No Raspberry Pi, inst
 
 Conecte o Mac à rede indicada pela organização e abra a raiz do repositório em cada terminal. Preencha `MQTT_HOST` e `MQTT_PASSWORD` no `.env` privado com os dados da equipe. Configure `arena_url` na cópia local de `config/gs.json` com o endereço oficial da câmera. Ao repetir o teste, encerre as instâncias anteriores com **Ctrl+C**.
 
+#### Consulta offline na rede da arena
+
+No Mac, MQTT e WHIP usam os hosts do `.env` privado. Em `config/gs.local.json`, configure `arena_url` com o endereço `http://IP_DO_SERVIDOR:8080/arena.html` informado pela organização. A estação lê esse JSON ao iniciar.
+
+Após entrar no Wi-Fi da arena, rode estes comandos em um terminal na pasta do projeto.
+
+```bash
+set -a
+. ./.env
+set +a
+
+ipconfig getifaddr en0
+route -n get "$MQTT_HOST"
+nc -vz -G 3 "$MQTT_HOST" "${MQTT_PORT:-1883}"
+nc -vz -G 3 "$WHIP_HOST" 8889
+curl -fsS --max-time 4 -o /dev/null -w 'Câmera da arena: HTTP %{http_code}\n' "http://$MQTT_HOST:8080/arena.html"
+
+open http://127.0.0.1:8080
+curl -fsS --max-time 3 http://127.0.0.1:8080/api/status | .venv/bin/python -m json.tool
+```
+
+Se o painel local estiver fechado e `8080` estiver livre, rode a estação neste terminal e deixe-a aberta.
+
+```bash
+if [ -x .build/mediamtx/mediamtx ]; then
+  export MEDIAMTX_BIN="$PWD/.build/mediamtx/mediamtx"
+fi
+.venv/bin/python -m rover station --video --config config/gs.local.json --port 8080
+```
+
+Em outro terminal, carregue o `.env` novamente e execute o monitor. `connected: true` no painel confirma a assinatura MQTT da estação. `status: "online"` indica que o agente publicou presença.
+
+```bash
+set -a
+. ./.env
+set +a
+.venv/bin/python -m rover mqtt-monitor
+```
+
+Para o ensaio com a câmera do Mac, rode o emissor abaixo em outro terminal. Com o POV visível e a janela de teste autorizada, clique em **Ativar WHIP** e confira o vídeo no painel oficial.
+
+```bash
+.venv/bin/python -m rover video-send --source mac-camera --camera-index 0 --host 127.0.0.1 --port 5000 --fps 24 --kbps 1200
+```
+
+```bash
+open "http://$MQTT_HOST:8080/arena.html?path=rover/rover03"
+```
+
+**Câmera da arena.** Se o painel estava aberto antes da troca de Wi-Fi, atualize a página local. A câmera carrega novamente quando o MQTT conecta. O botão **Recarregar câmera** refaz a tentativa sem fechar o POV. Use **Abrir em nova aba** para testar a página oficial fora do quadro da ground station.
+
+```bash
+open "http://$MQTT_HOST:8080/arena.html"
+curl -sS --max-time 5 -D - -o /dev/null "http://$MQTT_HOST:8080/arena.html"
+open "http://$WHIP_HOST:8889/arena/"
+```
+
+O último endereço testa o player direto do MediaMTX, se estiver habilitado no servidor. Se a página abrir em nova aba e falhar na ground station, confira `X-Frame-Options` e `Content-Security-Policy` nos cabeçalhos. Se a página abrir mas ficar sem vídeo, confira com o juiz se o caminho `arena` tem uma fonte ativa.
+
+**Comandos.** Para ensaiar sem o rover físico, inicie um único agente simulado na janela de teste autorizada. Mantenha o monitor aberto.
+
+```bash
+set -a
+. ./.env
+set +a
+.venv/bin/python -m rover agent --mode SIMULATION &
+ROVER_AGENT_PID=$!
+```
+
+Quando o painel indicar **Rover online**, clique em **Parada de emergência** para verificar `cmd/stop` com QoS 1. Rearme o agente simulado no terminal que o iniciou.
+
+```bash
+kill -USR1 "$ROVER_AGENT_PID"
+```
+
+Pressione e solte uma seta em **Manual**. Procure `cmd/vel` com QoS 0 e um último payload com `linear: 0` e `angular: 0`. Para confirmar a troca para **Autônomo**, peça ao árbitro uma rodada ativa para `rover03` e observe a confirmação em `rover/rover03/mode`. Ao encerrar, clique em **Parada de emergência** e termine o agente com `kill -TERM "$ROVER_AGENT_PID"`.
+
 **Terminal 1 — Servidor e agente**
 
 ```bash
@@ -130,14 +207,14 @@ Com a estação iniciada usando `--video` e a imagem visível em **POV do rover*
 
 **Monitor de pacotes MQTT**
 
-Em um terminal adicional, na pasta do projeto, acompanhe as mensagens entregues pelo broker. As linhas mostram tópico, QoS, retenção e conteúdo. Acione um controle da ground station para observar o respectivo tópico em `rover/rover03/cmd/`.
+Em um terminal adicional, na pasta do projeto, acompanhe as mensagens entregues pelo broker. As linhas mostram tópico, QoS, sinalizador de retenção do pacote recebido e conteúdo. Para conferir quais mensagens o broker reteve, inicie o monitor depois da publicação.
 
 ```bash
 set -a
 source .env && set +a && .venv/bin/python -m rover mqtt-monitor
 ```
 
-Com o rover online em **MANUAL**, pressione uma seta do painel ou do teclado para começar a enviar `cmd/vel`. Mantenha pressionada para continuar o movimento e solte para enviar velocidade zero. Selecione a junta, informe o ângulo e clique em **Mover junta** para enviar `cmd/arm`. O painel indica o último tópico que a estação enviou, e o monitor mostra a mensagem recebida pelo broker.
+Com o rover online em **MANUAL**, pressione uma seta do painel ou do teclado para começar a enviar `cmd/vel`. Mantenha pressionada para continuar o movimento e solte para enviar velocidade zero. Selecione a junta, informe o ângulo e clique em **Mover junta** para enviar `cmd/arm_joint`. O painel indica o último tópico que a estação enviou, e o monitor mostra a mensagem entregue pelo broker.
 
 ### Operação com o rover
 
@@ -160,7 +237,7 @@ Em um Pi com codificação disponível e fonte de câmera exclusiva, `--source r
 
 ## Contrato e homologação
 
-O arquivo oficial `docs/contrato_competicao.md` e os scripts de referência estavam ausentes. A equipe deve confrontar os formatos marcados em `docs/MQTT.md` e o esquema de autenticação WHIP com o contrato antes da conexão oficial. A matriz registra separadamente evidências de testes, simulação e verificações pendentes.
+Os formatos MQTT foram conferidos com as seções 3.1 a 3.3 do contrato distribuído pela organização. A homologação depende da validação com o juiz no broker oficial.
 
 - [Relatório de implementação e matriz de homologação](docs/RELATORIO_IMPLEMENTACAO.md)
 - [Interface MQTT e arena](docs/MQTT.md)

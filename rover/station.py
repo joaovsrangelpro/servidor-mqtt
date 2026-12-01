@@ -8,8 +8,8 @@ from threading import Lock
 import time
 from urllib.parse import urlsplit
 
-from rover.config import ARTIFACTS, TEAM, integer, number
-from rover.contract import ARENA_TOPIC, MODES, PREFIX, STATES, Arena, command, epoch_ms, object_json
+from rover.config import TEAM, integer, number
+from rover.contract import ARENA_TOPIC, PREFIX, Arena, decode_telemetry, epoch_ms, object_json, timestamp
 from rover.mqtt import publish_command
 
 
@@ -28,6 +28,10 @@ def gamepad_settings(raw):
 class Station:
     def __init__(self, bus, settings, sim=None, video=None):
         self.bus, self.sim, self.video = bus, sim, video
+        simulated_battery = settings.get("battery_simulated", False)
+        if type(simulated_battery) is not bool:
+            raise ValueError("battery_simulated deve ser booleano")
+        self.battery_simulated = bool(sim) or simulated_battery
         self.arena = None
         self.arena_url = settings.get("arena_url")
         self.arena_kind = settings.get("arena_kind", "image")
@@ -60,34 +64,16 @@ class Station:
                                 self.state["detection"] = []
                             self.arena = next_arena
                         continue
+                    if not packet.topic.startswith(PREFIX):
+                        continue
                     name = packet.topic.removeprefix(PREFIX)
                     if name not in self.state:
                         continue
-                    if name in ("status", "state", "mode"):
-                        value = packet.payload.decode("ascii")
-                        options = {"status": ("online", "offline"), "state": STATES, "mode": MODES}
-                        if value not in options[name]:
-                            continue
-                    else:
-                        value = object_json(packet.payload)
+                    value = decode_telemetry(name, packet.payload)
                     if name == "detection":
-                        if value["artifact"] not in ARTIFACTS:
-                            continue
-                        number(value["conf"], 0, 1)
-                        integer(value["ts"], 0, 2**53)
-                        if "tag" in value:
-                            integer(value["tag"], 0, 1_000_000)
                         self.state["detection"] = [value, *self.state["detection"]][:12]
                     else:
-                        if name == "battery":
-                            integer(value["ts"], 0, 2**53)
-                            number(value["v"], 0, 100)
-                            number(value["pct"], 0, 100)
-                            number(value["i"], -1000, 1000)
-                        if name == "mission" and (not isinstance(value["tags"], dict)
-                            or any(state not in ("ENCONTRADA", "COLETADA") for state in value["tags"].values())):
-                            continue
-                        self.state[name] = value
+                        self.state[name] = value[name] if name in ("state", "mode") else value
                 except (ValueError, TypeError, KeyError, OverflowError):
                     continue
         if self.video:
@@ -99,6 +85,8 @@ class Station:
             state["connected"] = self.connected
             if not self.connected:
                 state["status"] = "offline"
+            if self.battery_simulated and state["battery"]:
+                state["battery"] = state["battery"] | {"simulated": True}
             state["arena"] = None
             if self.arena:
                 state["arena"] = asdict(self.arena) | {"current_ms": self.arena.elapsed(epoch_ms())}
@@ -132,24 +120,25 @@ class Station:
         payload = data.get("payload", {})
         if not isinstance(payload, dict):
             raise ValueError("parâmetros inválidos")
-        now_ms = epoch_ms()
-        timestamp = data.get("issued_ms", now_ms)
-        if name == "vel" and not -100 <= now_ms - integer(timestamp, 0, 2**53) <= 250:
-            raise ValueError("teleoperação expirou na ground station")
-        payload = payload | {"ts": timestamp if name == "vel" else now_ms}
-        command(name, json.dumps(payload).encode(), now_ms)
+        # Mantém os controles de junta individual e presets locais da estação.
+        if name == "arm" and "joints" not in payload:
+            name = "arm_joint" if "joint" in payload else "arm_preset"
         with self.command_lock:
+            issued_ms = None
             if name == "vel":
+                if "issued_ms" in data:
+                    issued_ms = timestamp(data["issued_ms"])
                 source, seq = data.get("source"), data.get("seq")
                 if not isinstance(source, str) or len(source) > 40 or type(seq) is not int or seq < 0:
                     raise ValueError("sequência de teleop inválida")
                 if seq <= self.drive_sequences.get(source, -1):
                     return
+            if not publish_command(self.bus, name, payload, issued_ms=issued_ms):
+                raise OSError("MQTT indisponível")
+            if name == "vel":
                 if len(self.drive_sequences) >= 16 and source not in self.drive_sequences:
                     self.drive_sequences.pop(next(iter(self.drive_sequences)))
                 self.drive_sequences[source] = seq
-            if not publish_command(self.bus, name, payload):
-                raise OSError("MQTT indisponível")
 
 
 ASSETS = Path(__file__).with_name("ui")

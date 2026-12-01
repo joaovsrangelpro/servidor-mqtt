@@ -1,14 +1,14 @@
 """MQTT real via Paho e transporte em memória para testes determinísticos."""
 from collections import deque
 from dataclasses import dataclass
-import json
 import logging
 from threading import Lock
 import time
 from uuid import uuid4
 
 from rover.config import TEAM
-from rover.contract import ARENA_TOPIC, COMMAND_QOS, PREFIX, TELEMETRY, TEXT_TOPICS
+from rover.contract import (ARENA_QOS, ARENA_TOPIC, PREFIX, TELEMETRY, Arena, encode_command,
+                            encode_telemetry, epoch_ms, json_payload)
 
 LOG = logging.getLogger(__name__)
 
@@ -72,7 +72,7 @@ class MemoryBroker:
         self.history = deque(maxlen=4096)
         self.clock = clock
 
-    def publish(self, topic, payload, qos, retain):
+    def publish(self, topic, payload, qos, retain, wait=False):
         with self.lock:
             packet = Packet(topic, payload, qos, False, self.clock())
             self.history.append((topic, payload, qos, retain))
@@ -84,6 +84,7 @@ class MemoryBroker:
             for client in self.clients:
                 if client.inbox.online and any(matches(f, topic) for f, _ in client.filters):
                     client.inbox.receive(packet)
+        return True
 
 
 class MemoryClient:
@@ -101,7 +102,7 @@ class MemoryClient:
                 if any(matches(f, packet.topic) for f, _ in self.filters):
                     self.inbox.receive(Packet(packet.topic, packet.payload, packet.qos, True, self.broker.clock()))
 
-    def publish(self, topic, payload, qos=0, retain=False, wait=False):
+    def publish(self, topic, payload, qos, retain, wait=False):
         if not self.inbox.online:
             return False
         self.broker.publish(topic, payload, qos, retain)
@@ -166,7 +167,7 @@ class PahoClient:
     def on_message(self, client, userdata, message):
         self.inbox.receive(Packet(message.topic, message.payload, message.qos, message.retain, time.monotonic()))
 
-    def publish(self, topic, payload, qos=0, retain=False, wait=False):
+    def publish(self, topic, payload, qos, retain, wait=False):
         if not self.inbox.online:
             return False
         info = self.client.publish(topic, payload, qos=qos, retain=retain)
@@ -194,12 +195,13 @@ class PahoClient:
 
 
 def agent_bus(factory):
-    return factory(((PREFIX + "cmd/#", 1), (ARENA_TOPIC, 1)),
-                   (PREFIX + "status", b"offline", 1, True))
+    will = PREFIX + "status", encode_telemetry("status", "offline"), *TELEMETRY["status"]
+    return factory(((PREFIX + "cmd/#", 1), (ARENA_TOPIC, ARENA_QOS)), will)
 
 
 def station_bus(factory):
-    return factory(tuple((PREFIX + name, options[0]) for name, options in TELEMETRY.items()) + ((ARENA_TOPIC, 1),))
+    filters = tuple((PREFIX + name, qos) for name, (qos, _) in TELEMETRY.items())
+    return factory((*filters, (ARENA_TOPIC, ARENA_QOS)))
 
 
 def monitor_packets(settings, stop):
@@ -216,11 +218,16 @@ def monitor_packets(settings, stop):
         client.close()
 
 
-def publish_telemetry(bus, name, value, wait=False):
-    payload = value.encode() if name in TEXT_TOPICS else json.dumps(value, allow_nan=False, separators=(",", ":")).encode()
+def publish_telemetry(bus, name, value, wait=False, *, clock=epoch_ms):
+    payload = encode_telemetry(name, value, clock)
     return bus.publish(PREFIX + name, payload, *TELEMETRY[name], wait=wait)
 
 
-def publish_command(bus, name, payload):
-    data = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode()
-    return bus.publish(PREFIX + "cmd/" + name, data, COMMAND_QOS[name], False)
+def publish_command(bus, name, value, *, issued_ms=None, clock=epoch_ms):
+    payload, qos = encode_command(name, value, issued_ms=issued_ms, clock=clock)
+    return bus.publish(PREFIX + "cmd/" + name, payload, qos, False)
+
+
+def publish_sim_arena(bus, value, wait=False):
+    Arena.from_payload(value)
+    return bus.publish(ARENA_TOPIC, json_payload(value), ARENA_QOS, True, wait=wait)

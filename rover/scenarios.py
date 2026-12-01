@@ -2,16 +2,17 @@
 import json
 
 from rover.agent import Agent
-from rover.config import load
-from rover.contract import ARENA_TOPIC, PREFIX
-from rover.mqtt import MemoryBroker, MemoryClient, agent_bus, publish_command, station_bus
+from rover.config import TEAM, load
+from rover.contract import PREFIX, decode_telemetry
+from rover.mqtt import MemoryBroker, MemoryClient, agent_bus, publish_command, publish_sim_arena, station_bus
 from rover.sim import SimBoard, SimScene
 
 
-def round_packet(ts, active=True, round_id="sim-1"):
-    return {"round": 1, "round_id": round_id, "active": active, "run": active, "elapsed_ms": 0,
-            "t_ref": ts, "ts": ts, "time_limit_ms": 180_000, "points": {}, "void": [],
-            "manifest": [{"tag": 11, "artifact": "cilindro", "name": "Cilindro da simulação"}]}
+def round_packet(ts, active=True, round_id=1):
+    return {"round": 1, "round_id": round_id, "active": TEAM, "run": "RUNNING" if active else "PAUSED",
+            "elapsed_ms": 0, "t_ref": ts, "ts": ts, "time_limit_ms": 180_000, "points": 0, "void": False,
+            "manifest": [{"tag": 11, "artifact": "cilindro", "artifact_name": "Cilindro da simulação",
+                          "detected": None, "unloaded": None, "bonus": None, "removed": None}]}
 
 
 class Scenario:
@@ -23,7 +24,8 @@ class Scenario:
         self.agent_bus = agent_bus(lambda *args: MemoryClient(self.broker, *args))
         self.station_bus = station_bus(lambda *args: MemoryClient(self.broker, *args))
         self.board, self.scene = SimBoard(self.cfg), SimScene()
-        self.agent = Agent(self.cfg, self.board, self.agent_bus, self.scene, clock=lambda: self.now)
+        self.agent = Agent(self.cfg, self.board, self.agent_bus, self.scene,
+                           clock=lambda: self.now, wall_clock=lambda: self.timestamp)
         self.phases, self.states = [], []
         self.round()
 
@@ -31,21 +33,22 @@ class Scenario:
     def timestamp(self):
         return self.epoch + round(self.now * 1000)
 
-    def round(self, active=True, round_id="sim-1"):
-        self.broker.publish(ARENA_TOPIC, json.dumps(round_packet(self.timestamp, active, round_id)).encode(), 1, True)
+    def round(self, active=True, round_id=1):
+        publish_sim_arena(self.broker, round_packet(self.timestamp, active, round_id))
 
     def step(self, count=1):
         for _ in range(count):
             self.now += 1 / self.cfg.control_hz
-            self.agent.tick(self.now, self.timestamp)
+            self.agent.tick(self.now)
             phase = self.agent.mission.phase
             if not self.phases or self.phases[-1] != phase:
                 self.phases.append(phase)
             _, _, packets = self.station_bus.inbox.poll()
-            self.states.extend(p.payload.decode() for p in packets if p.topic == PREFIX + "state")
+            self.states.extend(decode_telemetry("state", p.payload)["state"]
+                               for p in packets if p.topic == PREFIX + "state")
 
     def send(self, name, **payload):
-        publish_command(self.station_bus, name, {"ts": self.timestamp, **payload})
+        publish_command(self.station_bus, name, payload, clock=lambda: self.timestamp)
 
     def arm(self):
         self.agent.events.put("rearm")

@@ -10,8 +10,9 @@ import time
 
 from rover.agent import Agent
 from rover.config import load, mqtt_settings, strict_json
-from rover.contract import ARENA_TOPIC, epoch_ms
-from rover.mqtt import MemoryBroker, MemoryClient, PahoClient, agent_bus, monitor_packets, station_bus
+from rover.contract import epoch_ms
+from rover.mqtt import (MemoryBroker, MemoryClient, PahoClient, agent_bus, monitor_packets,
+                        publish_sim_arena, station_bus)
 from rover.perception import OpenCVCamera, PhysicalVision, PiCamera, VisionWorker
 from rover.scenarios import faults_scenario, mission_scenario, round_packet
 from rover.sim import SimBoard, SimScene
@@ -41,7 +42,7 @@ def run_simulation(args, stop):
     broker = MemoryBroker()
     factory = lambda *a: MemoryClient(broker, *a)
     sim = sim_agent(args.config, agent_bus(factory))
-    broker.publish(ARENA_TOPIC, json.dumps(round_packet(epoch_ms())).encode(), 1, True)
+    publish_sim_arena(broker, round_packet(epoch_ms()))
     station = Station(station_bus(factory), {}, sim)
     thread = Thread(target=sim.run, args=(stop,), daemon=True)
     with ExitStack() as stack:
@@ -185,8 +186,8 @@ def send_sim_arena(seconds, stop):
                 raise OSError("broker de simulação indisponível")
         if not stop.is_set():
             data = round_packet(epoch_ms())
-            data.update(time_limit_ms=seconds*1000, round_id=f"sim-{data['ts']}")
-            if not bus.publish(ARENA_TOPIC, json.dumps(data).encode(), 1, True, wait=True):
+            data.update(time_limit_ms=seconds*1000, round_id=data["ts"])
+            if not publish_sim_arena(bus, data, wait=True):
                 raise OSError("falha ao publicar rodada simulada")
     finally:
         bus.close()

@@ -19,9 +19,10 @@ from urllib.request import urlopen
 
 from rover.__main__ import run_simulation, run_station
 from rover.config import TEAM, mqtt_settings
-from rover.contract import ARENA_TOPIC, PREFIX, epoch_ms
-from rover.mqtt import PahoClient, agent_bus, publish_command, publish_telemetry, station_bus
+from rover.contract import ARENA_TOPIC, PREFIX, decode_telemetry, epoch_ms
+from rover.mqtt import PahoClient, agent_bus, publish_sim_arena, publish_telemetry, station_bus
 from rover.scenarios import round_packet
+from rover.station import Station
 from rover.video import VideoStation, binary, camera_command, stop_process, udp_url
 from rover.wire import Frame, SerialTransport
 
@@ -223,7 +224,7 @@ class LoopbackTests(TestCase):
                 return service
 
             thread = start_broker()
-            client = station = denied = None
+            client = station = denied = observer = None
             try:
                 with patch.dict(os.environ, MQTT_HOST="127.0.0.1", MQTT_PORT=str(tcp),
                                 MQTT_TRANSPORT="tcp", MQTT_PASSWORD=password):
@@ -237,15 +238,53 @@ class LoopbackTests(TestCase):
                 denied.close()
                 denied = None
                 self.assertTrue(publish_telemetry(client, "status", "online", wait=True))
-                self.assertTrue(publish_command(station, "mode", {"mode": "AUTONOMO", "ts": epoch_ms()}))
-                self.assertTrue(station.publish(ARENA_TOPIC, json.dumps(round_packet(epoch_ms())).encode(), 1, True))
-                captured = set()
+                ts = epoch_ms()
+                telemetry = {"state": "BUSCA", "mode": "MANUAL", "mission": {"tags": []},
+                             "battery": {"v": 7.82, "pct": 71.0, "i": 1.3},
+                             "detection": {"artifact": "cilindro", "conf": .87}}
+                for name, value in telemetry.items():
+                    self.assertTrue(publish_telemetry(client, name, value, wait=True, clock=lambda: ts))
+                live = {}
+
+                def received_telemetry():
+                    for packet in station.inbox.poll()[2]:
+                        live[packet.topic] = packet
+                    return all(PREFIX + name in live for name in telemetry)
+
+                until(received_telemetry)
+                for name, qos in (("battery", 0), ("detection", 1)):
+                    packet = live[PREFIX + name]
+                    self.assertEqual((packet.qos, packet.retain), (qos, False))
+                    self.assertEqual(decode_telemetry(name, packet.payload), {"ts": ts, **telemetry[name]})
+                ground_station = Station(station, {})
+                commands = {
+                    "vel": ({"linear": .25, "angular": 0}, 0),
+                    "mode": ({"mode": "AUTONOMO"}, 1),
+                    "arm_joint": ({"joint": "pa", "angle": 45}, 1),
+                    "arm_preset": ({"preset": "READY"}, 1),
+                    "gripper": ({"action": "open"}, 1),
+                    "stop": ({}, 1),
+                }
+                with patch.object(station.client, "publish", wraps=station.client.publish) as publish:
+                    for name, (payload, _) in commands.items():
+                        ground_station.control({"name": name, "payload": payload, "source": "loopback", "seq": 1})
+                # O aMQTT usa o QoS da assinatura ao encaminhar comandos ao agente.
+                self.assertEqual([(call.args[0], call.kwargs["qos"], call.kwargs["retain"]) for call in publish.call_args_list],
+                                 [(PREFIX + "cmd/" + name, qos, False) for name, (_, qos) in commands.items()])
+                self.assertTrue(publish_sim_arena(station, round_packet(epoch_ms()), wait=True))
+                captured = {}
 
                 def received_commands():
-                    captured.update((packet.topic, packet.qos) for packet in client.inbox.poll()[2])
-                    return captured >= {(PREFIX+"cmd/mode", 1), (ARENA_TOPIC, 1)}
+                    captured.update((packet.topic, packet) for packet in client.inbox.poll()[2])
+                    return ARENA_TOPIC in captured and all(PREFIX + "cmd/" + name in captured for name in commands)
 
-                self.assertTrue(until(received_commands))
+                until(received_commands)
+                for name, (payload, _) in commands.items():
+                    packet = captured[PREFIX + "cmd/" + name]
+                    self.assertFalse(packet.retain)
+                    received = json.loads(packet.payload)
+                    self.assertIs(type(received.pop("ts")), int)
+                    self.assertEqual(received, payload)
                 client.close_abrupt()
 
                 def received_will():
@@ -253,6 +292,26 @@ class LoopbackTests(TestCase):
                                  if p.topic == PREFIX + "status" and p.payload == b"offline"), None)
 
                 self.assertEqual(until(received_will).qos, 1)
+
+                observer = station_bus(lambda filters: PahoClient(cfg, filters))
+                expected = {"status": "offline", "state": {"ts": ts, "state": "BUSCA"},
+                            "mode": {"ts": ts, "mode": "MANUAL"}, "mission": {"ts": ts, "tags": []}}
+                replayed = {}
+
+                def after_subscribe():
+                    for packet in observer.inbox.poll()[2]:
+                        replayed[packet.topic] = packet
+                    return all(PREFIX + name in replayed for name in expected) and ARENA_TOPIC in replayed
+
+                until(after_subscribe)
+                for name, value in expected.items():
+                    packet = replayed[PREFIX + name]
+                    self.assertEqual((packet.qos, packet.retain), (1, True))
+                    self.assertEqual(decode_telemetry(name, packet.payload), value)
+                self.assertTrue(replayed[ARENA_TOPIC].retain)
+                self.assertFalse({PREFIX + "battery", PREFIX + "detection"} & replayed.keys())
+                observer.close()
+                observer = None
                 leave.set()
                 thread.join(timeout=6)
                 self.assertFalse(thread.is_alive())
@@ -261,6 +320,8 @@ class LoopbackTests(TestCase):
                 thread = start_broker()
                 until(lambda: station.inbox.online and station.inbox.generation > generation)
             finally:
+                if observer:
+                    observer.close()
                 if denied:
                     denied.close()
                 if client:

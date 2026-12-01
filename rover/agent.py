@@ -5,7 +5,7 @@ from queue import SimpleQueue
 import time
 
 from rover.collector import Collector
-from rover.contract import ARENA_TOPIC, PREFIX, Arena, command, epoch_ms, object_json
+from rover.contract import ARENA_TOPIC, PREFIX, Arena, decode_command, epoch_ms
 from rover.drive import BoardHardware, Drive
 from rover.mqtt import publish_telemetry
 from rover.navigation import Mission
@@ -17,9 +17,9 @@ DEADMAN_S = .40
 
 
 class Agent:
-    def __init__(self, settings, serial, bus, scene=None, vision=None, clock=time.monotonic):
+    def __init__(self, settings, serial, bus, scene=None, vision=None, clock=time.monotonic, *, wall_clock=epoch_ms):
         self.cfg, self.bus, self.scene, self.vision = settings, bus, scene, vision
-        self.clock = clock
+        self.clock, self.wall_clock = clock, wall_clock
         self.board = BoardClient(serial, settings.serial["profile"], len(settings.drive.channels))
         self.io = BoardHardware(self.board)
         self.drive = Drive(settings.drive)
@@ -36,24 +36,22 @@ class Agent:
         self.last_sample = None
         self.manual_release = False
         self.reported, self.mission_tags = {}, {}
-        self.now_ms = epoch_ms()
+        self.now_ms = self.wall_clock()
         self.snapshot = {}
 
     def detected(self, obj):
-        payload = {"ts": self.now_ms, "artifact": obj.artifact, "conf": round(obj.confidence, 4)}
+        payload = {"artifact": obj.artifact, "conf": round(obj.confidence, 4)}
         if obj.tag is not None:
             payload["tag"] = obj.tag
             self.mission_tags[obj.tag] = "ENCONTRADA"
-        publish_telemetry(self.bus, "detection", payload)
-        self.publish_mission()
+        self.publish("detection", payload)
 
     def collected(self, obj):
         if obj.tag is not None:
             self.mission_tags[obj.tag] = "COLETADA"
-            self.publish_mission()
 
-    def publish_mission(self):
-        publish_telemetry(self.bus, "mission", {"ts": self.now_ms, "tags": self.mission_tags})
+    def publish(self, name, value, wait=False):
+        return publish_telemetry(self.bus, name, value, wait, clock=self.wall_clock)
 
     def halt(self, now, reason, emergency=True):
         self.armed, self.fault, self.mode = False, reason, "MANUAL"
@@ -97,7 +95,6 @@ class Agent:
                 self.halt(now, "rodada alterada")
             self.mission.reset(now, new_round=True)
             self.mission_tags.clear()
-            self.publish_mission()
 
     def change_mode(self, mode, now):
         if not self.armed or self.mode == mode:
@@ -127,12 +124,11 @@ class Agent:
         if packet.retain or not packet.topic.startswith(PREFIX + "cmd/"):
             return
         name = packet.topic.removeprefix(PREFIX + "cmd/")
-        value = command(name, packet.payload, self.now_ms)
+        value, timestamp = decode_command(name, packet.payload, self.now_ms)
         if name == "stop":
             self.halt(now, "parada solicitada")
         elif self.armed:
             if self.cfg.mode == "HARDWARE":
-                timestamp = object_json(packet.payload).get("ts")
                 if (timestamp is None or timestamp < self.command_floor_ms
                     or timestamp <= self.command_timestamps.get(name, -1)):
                     raise ValueError("timestamp antigo ou ausente em atuação física")
@@ -141,7 +137,7 @@ class Agent:
                 self.change_mode(value, now)
             elif self.mode == "MANUAL" and name == "vel" and now - packet.received < DEADMAN_S:
                 self.motion, self.last_velocity = value, packet.received
-            elif self.mode == "MANUAL" and name in ("arm", "gripper"):
+            elif self.mode == "MANUAL" and name in ("arm", "arm_joint", "arm_preset", "gripper"):
                 if self.motion != (0., 0.) or any(abs(speed) > .03 for speed in self.drive.speed):
                     return
                 if isinstance(value, str):
@@ -155,12 +151,18 @@ class Agent:
         manual_collection = self.mode == "MANUAL" and self.collector.moving and self.collector.stage not in ("HOLD", "HOME")
         state = "COLETA" if manual_collection else self.mission.state
         for name, value in (("state", state), ("mode", self.mode)):
-            if self.reported.get(name) != value and publish_telemetry(self.bus, name, value):
+            if self.reported.get(name) != value and self.publish(name, value):
                 self.reported[name] = value
+
+    def publish_mission(self):
+        if self.reported.get("mission") != self.mission_tags:
+            tags = [{"id": tag, "status": status} for tag, status in sorted(self.mission_tags.items())]
+            if self.publish("mission", {"tags": tags}):
+                self.reported["mission"] = self.mission_tags.copy()
 
     def tick(self, now=None, now_ms=None):
         now = self.clock() if now is None else now
-        self.now_ms = epoch_ms() if now_ms is None else now_ms
+        self.now_ms = self.wall_clock() if now_ms is None else now_ms
         dt = 1 / self.cfg.control_hz if self.last_tick is None else max(.001, now - self.last_tick)
         self.last_tick = now
         connected, generation, packets = self.bus.inbox.poll()
@@ -172,9 +174,9 @@ class Agent:
                 self.arena = None
             self.generation, self.online = generation, connected
             if self.online:
-                publish_telemetry(self.bus, "status", "online")
                 self.reported.clear()
-                self.publish_mission()
+        if self.online and "status" not in self.reported and self.publish("status", "online"):
+            self.reported["status"] = "online"
         stop_received = False
         for packet in packets:
             try:
@@ -267,12 +269,10 @@ class Agent:
 
         if self.online:
             self.publish_state()
+            self.publish_mission()
             if self.last_sample and now - self.last_battery >= .7:
                 volts, percent, amps = self.io.battery(self.last_sample)
-                payload = {"ts": self.now_ms, "v": volts, "pct": percent, "i": amps}
-                if self.cfg.mode == "SIMULATION":
-                    payload["simulated"] = True
-                if publish_telemetry(self.bus, "battery", payload):
+                if self.publish("battery", {"v": volts, "pct": percent, "i": amps}):
                     self.last_battery = now
 
         self.snapshot = {"phase": self.mission.phase, "complete": self.mission.completed, "armed": self.armed,
@@ -288,7 +288,7 @@ class Agent:
         finally:
             self.halt(time.monotonic(), "encerramento", emergency=False)
             self.publish_state()
-            if publish_telemetry(self.bus, "status", "offline", wait=True):
+            if self.publish("status", "offline", wait=True):
                 self.bus.close()
             else:
                 # An abrupt disconnect leaves the broker responsible for the Last Will.
