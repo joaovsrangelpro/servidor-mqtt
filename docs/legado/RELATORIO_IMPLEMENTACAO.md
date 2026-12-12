@@ -58,7 +58,7 @@ O caminho local de MediaMTX e o diretório de cache do PlatformIO descrevem o am
 
 Execute a simulação com `./scripts/simulate.sh` e abra `http://127.0.0.1:8080`. Para a próxima integração, preencha os perfis do Pi e do ESP32 e confirme o destino e a taxonomia oficial. Calibre as juntas, rodas, corrente, alcance e câmera. Valide o intertravamento com a potência isolada, use rodas suspensas nos primeiros pulsos e homologue o tempo de corte e a operação na arena.
 
-- [Instruções de execução](../README.md)
+- [Instruções de execução](../../README.md)
 - [Tabela de parâmetros e procedimento de bancada](HARDWARE_PENDENTE.md)
 - [Medição de segurança e calibração](CONTROLE_SEGURANCA.md)
 - [Referência de sinais e PWM do Arduino-ESP32](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/ledc.html)
