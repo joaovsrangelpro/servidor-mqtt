@@ -12,6 +12,7 @@ Os documentos foram mantidos sem alteração de conteúdo porque descrevem códi
 
 | Documento | Assunto |
 |---|---|
+| [README_SOFTWARE_REFERENCIA.md](README_SOFTWARE_REFERENCIA.md) | README original do repositório: simulação, agente de referência e ensaio de vídeo |
 | [RELATORIO_IMPLEMENTACAO.md](RELATORIO_IMPLEMENTACAO.md) | Relatório da implementação de referência e matriz de homologação de 23/11 |
 | [MQTT.md](MQTT.md) | Interface MQTT implementada em `rover/contract.py` (ainda válida para a ground station) |
 | [SERIAL.md](SERIAL.md) | Protocolo serial com CRC do firmware de referência (**não** é o do rover03) |

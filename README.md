@@ -1,246 +1,211 @@
-# Rover de competição ENG4061
+# rover03: rover de competição com coleta de artefatos
 
-Software do `rover03` para Raspberry Pi, ESP32 e ground station. A simulação utiliza o mesmo agente, controlador, mecanismo e telemetria do modo físico, com uma arena reproduzível e sem dependências instaladas. O perfil físico de exemplo vem bloqueado.
+**ENG4061 – Projeto de Robótica · PUC-Rio · 2026.2**
 
-## Simulação e testes
+![rover03 na configuração final](docs/assets/photos/rover03-vista-geral.jpg)
 
-Requer Python 3.10 ou mais recente. Execute a partir desta pasta.
+*Robô após a competição, 11/12/2026. [Ver a galeria completa](docs/19-galeria.md).*
 
-```bash
-./scripts/simulate.sh
-# Abra http://127.0.0.1:8080
+O rover03 é um robô móvel teleoperado, com duas pás articuladas para coletar objetos. Ele usa um ESP32 para controlar motores e servos, um Raspberry Pi 3B para comunicação e vídeo, e uma ground station no navegador. Na competição de 11/12/2026, operado manualmente, **coletou uma peça da categoria `exotico`**.
+
+## Integrantes
+
+> **A preencher pelo grupo** ([pendências](docs/PENDENCIAS_ENTREGA.md)).
+
+## Contexto
+
+Na competição da disciplina, cada equipe opera um rover em uma arena com artefatos impressos em 3D e marcadores AprilTag. O robô deve localizar, identificar, coletar e descarregar os artefatos. A comunicação segue um [contrato oficial](contrato_competicao.md): MQTT para comandos e estados, e vídeo para o painel dos juízes.
+
+## Objetivos
+
+1. Construir um rover com um mecanismo de coleta próprio.
+2. Controlar a velocidade das rodas com realimentação dos encoders.
+3. Integrar robô, ground station e servidor da competição por MQTT.
+4. Transmitir o vídeo do robô.
+5. Desenvolver detecção de artefatos (YOLO) e aproximação autônoma (AprilTag).
+
+## Descrição do robô
+
+O robô tem tração dianteira diferencial, com dois motores LEGO NXT, e um rodízio esférico atrás. A torre impressa em 3D leva o Raspberry Pi, o ESP32, os reguladores e a câmera. A bateria e as pás ficam na frente.
+
+| Característica | Valor |
+|---|---|
+| Locomoção | 2 motores NXT com encoder, rodas de 56,16 mm |
+| Coleta | 2 pás independentes, 2 graus de liberdade |
+| Controle das rodas | PI por roda, no ESP32 |
+| Velocidade manual máxima configurada | 0,25 m/s e 1,5 rad/s |
+| Energia | LiPo 3S, 11,1 V, 4500 mAh, com 4 conversores LM2596 |
+| Vídeo | H.264, 640×480, 15 fps (configuração padrão) |
+| Paradas automáticas | 200 ms (ESP32) e 0,4 s (agente do Pi) |
+
+## Arquitetura
+
+```mermaid
+flowchart LR
+    classDef ok fill:#d4edda,stroke:#1e7e34,color:#000
+    classDef exp fill:#fff3cd,stroke:#b8860b,color:#000
+    classDef fail fill:#f8d7da,stroke:#b02a37,color:#000
+    OP["Operador"]:::ok --> GS["Ground station<br/>Python + navegador"]:::ok
+    GS <-- MQTT --> B["Broker oficial"]:::ok
+    B <-- MQTT --> PI["Raspberry Pi 3B<br/>robo_agente.py"]:::ok
+    CAM["Câmera USB"]:::ok --> PI
+    PI -- "vídeo UDP" --> GS
+    PI -- "serial JSON" --> ESP["ESP32<br/>firmware V3"]:::ok
+    ESP --> M["Motores NXT"]:::ok
+    ESP --> S["Servos das pás"]:::ok
+    GS -. "WHIP" .-> P["Painel oficial"]:::fail
+    GS -. "RTSP" .-> Y["YOLO"]:::exp
 ```
 
-No painel, clique em **Rearmar simulação**, use as setas para teleoperar e selecione **Autônomo** para executar a missão. O painel mostra o modo confirmado pelo rover, o POV sintético, a câmera da arena simulada, as detecções e o manifesto. **Parada de emergência** ou **Esc** desarmam o rover.
+Verde: usado na competição. Amarelo: experimental. Vermelho: não funcionou na competição. Detalhes em [2. Arquitetura](docs/02-arquitetura-do-sistema.md).
+
+## Componentes principais
+
+| Função | Componente |
+|---|---|
+| Computador embarcado | Raspberry Pi 3 Model B v1.2 |
+| Microcontrolador | ESP32 DevKit |
+| Driver dos motores | DRV8833 (placa HW-627) |
+| Motores | 2 LEGO NXT com encoder |
+| Servos | 2 Tower Pro MG996R |
+| Câmera | Webcam USB |
+| Bateria | LiPo FLOUREON 3S, 4500 mAh |
+| Reguladores | 4 módulos LM2596 |
+
+Lista completa em [3. Lista de componentes](docs/03-lista-de-componentes.md).
+
+## Mecanismo de coleta
+
+Cada pá é movida por um servo, por meio de uma biela. A inferior (0 a 90°) desce até o piso e levanta a peça. A superior (0 a 45°) fecha sobre ela. Para soltar, as pás se abrem e o robô recua.
+
+![Posições das pás](docs/assets/photos/mecanismo-posicoes-das-pas.jpg)
+
+Detalhes em [4. Projeto mecânico](docs/04-projeto-mecanico.md).
+
+## Ground station
+
+O painel abre no navegador do notebook. Ele mostra o vídeo do robô e a telemetria, e envia comandos de movimento, das pás e de parada de emergência.
+
+![Painel da ground station](docs/assets/photos/ground-station-pov.jpg)
+
+Detalhes em [9. Ground station](docs/09-ground-station.md).
+
+## Modos de operação
+
+| Modo | Descrição | Situação |
+|---|---|---|
+| Manual | Teleoperação por teclado ou botões | **Usado na competição** |
+| Autônomo | Busca e aproximação de AprilTags | Experimental. Testado só com o robô suspenso |
+| Detecção com YOLO | Identificação de artefatos na ground station | Experimental. Não usada na competição |
+
+## Resultados na competição
+
+| Resultado | Situação |
+|---|---|
+| Coleta e transporte de uma peça `exotico` | ✅ |
+| MQTT com o servidor oficial; estados e artefatos registrados | ✅ |
+| Vídeo do robô na ground station | ✅ |
+| Vídeo do robô no painel oficial | ❌ Causa não comprovada |
+| Câmera da arena na ground station | ❌ Provável falta de configuração |
+| YOLO e navegação autônoma | Não usados |
+
+![Transporte e soltura da peça](docs/assets/photos/competicao-sequencia.jpg)
+
+Análise completa em [16. Resultados da competição](docs/16-resultados-da-competicao.md).
+
+## Limitações conhecidas
+
+- O **código do agente do Raspberry Pi ainda não está neste repositório**. Sem ele, o robô não pode ser reproduzido por completo.
+- O firmware gira o robô ao contrário do comando. O painel compensa isso, mas o modo autônomo não.
+- A tensão da bateria mostrada no painel não é real.
+- O chicote da bateria tem **as cores invertidas**. Leia [5.7.3](docs/05-projeto-eletrico.md#573-polaridade-do-conector-da-bateria) antes de ligar.
+- USB e Wi-Fi apresentaram instabilidade nos testes.
+
+Lista e propostas em [17. Limitações e trabalhos futuros](docs/17-limitacoes-e-trabalhos-futuros.md).
+
+## Guia rápido
+
+Conhecer o painel, sem robô e sem instalar dependências (Python 3.10 ou mais recente):
 
 ```bash
-python3 -m rover scenarios
-./scripts/test.sh
+git clone https://github.com/joaovsrangelpro/servidor-mqtt.git
+cd servidor-mqtt
+./scripts/simulate.sh          # abra http://127.0.0.1:8080
 ```
 
-`scenarios` testa inicialização, teleoperação, missão completa, perda de MQTT, perda serial, parada de emergência e rearme. A suíte padrão usa `unittest` e executa os testes do firmware nativo se houver um compilador C++17. Use `ROVER_PYTHON=.venv/bin/python` com os scripts para selecionar o ambiente virtual.
+A simulação usa um agente de referência, diferente do que roda no robô.
 
-Para rodar também os testes TCP, WebSocket, serial por pseudo-terminal, painel HTTP e vídeo WHIP local, instale as dependências e disponibilize o MediaMTX 1.21.4 ou compatível no PATH. `MEDIAMTX_BIN` ou `FFMPEG_BIN` aceitam caminhos para os binários.
+Operar o robô, com o MediaMTX instalado:
 
 ```bash
 python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements-test.txt
-ROVER_INTEGRATION=1 ROVER_PYTHON=.venv/bin/python ./scripts/test.sh
-```
-
-Para verificar visão com os arquivos da disciplina, instale `requirements-vision.txt` e execute a suíte com `ROVER_MODEL` e `ROVER_DATASET` apontando para o peso e o ZIP locais. Esses arquivos ficam fora do controle de versão.
-
-## MQTT local em processos separados
-
-Instale Mosquitto e as dependências Python com `.venv/bin/python -m pip install -r requirements.txt`. Rode em terminais separados.
-
-```bash
-./scripts/broker.sh
-.venv/bin/python -m rover agent --mode SIMULATION
-.venv/bin/python -m rover station --local-broker
-.venv/bin/python -m rover sim-arena --seconds 180
-```
-
-O broker de teste escuta apenas em `127.0.0.1:1883`. Envie `kill -USR1 <PID-do-agente>` para rearmar o agente separado no macOS ou Linux. A sessão interativa integrada usa o botão de rearme.
-
-## Raspberry Pi e ESP32
-
-1. Preencha os dois perfis com o mesmo identificador `serial.profile`. Os arquivos locais são `config/hardware.local.json` e `firmware/esp32/hardware.local.h`. Use a tabela de integração e o modelo de calibração da câmera ligados abaixo.
-2. Instale `requirements-vision.txt` no Pi. Configure os pesos YOLO confiáveis, o mapa de classes, a família e o tamanho das AprilTags e o arquivo de intrínsecos e montagem da câmera. Para CSI, use `picamera2` do Raspberry Pi OS em um ambiente que acesse os pacotes do sistema. Câmeras USB podem usar `backend: "v4l2"` com o índice ou dispositivo configurado.
-3. Compile o firmware com Arduino-ESP32 3.3.0 via PlatformIO. O ambiente de referência serve para verificar a compilação. Crie um ambiente PlatformIO com o identificador da placa adquirida antes do upload.
-4. Com o circuito de potência aberto, faça a conferência de pinagem e limites, valide o intertravamento e execute a calibração de bancada registrada no guia de hardware.
-5. Configure as credenciais nos processos que as usam. O Pi recebe `MQTT_HOST`, `MQTT_PASSWORD`, e opcionalmente `MQTT_PORT` e `MQTT_TRANSPORT`. A ground station recebe essas variáveis e, para vídeo, `WHIP_HOST`, `WHIP_AUTH` e `WHIP_PASSWORD`. Use um arquivo local privado ou o serviço de configuração do sistema.
-
-```bash
-.venv/bin/python -m pip install platformio
-# Compilação de referência, sem upload
-.venv/bin/pio run -e compile-reference
-# Compile e carregue após criar o ambiente real e identificar a porta
-.venv/bin/pio run -e <ambiente-da-placa> -t upload --upload-port <porta-da-placa>
-
-# Se usar arquivo local, crie-o com permissão restrita e preencha-o localmente
-test -e .env || install -m 600 .env.example .env
-set -a
-. ./.env
-set +a
-.venv/bin/python -m rover agent --mode HARDWARE --config config/hardware.local.json
-```
-
-Após confirmar a liberação do intertravamento e obter conexão MQTT, em um terminal local do Raspberry Pi execute `kill -USR1 <PID-do-agente>`. O agente permanece em MANUAL e parado até comandos novos. Quando a missão estiver aguardando confirmação de captura, e apenas após a verificação física pelo operador, use `kill -USR2 <PID-do-agente>` se a confirmação por sensor não estiver disponível. O mesmo sinal confirma uma descarga manual após o preset `RELEASE` terminar.
-
-[Configuração e integração de bancada](docs/HARDWARE_PENDENTE.md) · [Modelo de calibração](config/camera-calibration.example.json) · [Operação e segurança](docs/CONTROLE_SEGURANCA.md)
-
-## Vídeo e ground station
-
-Na ground station, instale MediaMTX 1.21.4 ou compatível. No Raspberry Pi, instale FFmpeg com `libx264`. Configure `arena_url` e `arena_kind` em uma cópia local de `config/gs.json`. A câmera da arena pode fornecer uma imagem ou uma página incorporável.
-
-### Sequência validada no Mac e envio ao controle de missão
-
-Conecte o Mac à rede indicada pela organização e abra a raiz do repositório em cada terminal. Preencha `MQTT_HOST` e `MQTT_PASSWORD` no `.env` privado com os dados da equipe. Configure `arena_url` na cópia local de `config/gs.json` com o endereço oficial da câmera. Ao repetir o teste, encerre as instâncias anteriores com **Ctrl+C**.
-
-#### Consulta offline na rede da arena
-
-No Mac, MQTT e WHIP usam os hosts do `.env` privado. Em `config/gs.local.json`, configure `arena_url` com o endereço `http://IP_DO_SERVIDOR:8080/arena.html` informado pela organização. A estação lê esse JSON ao iniciar.
-
-Após entrar no Wi-Fi da arena, rode estes comandos em um terminal na pasta do projeto.
-
-```bash
-set -a
-. ./.env
-set +a
-
-ipconfig getifaddr en0
-route -n get "$MQTT_HOST"
-nc -vz -G 3 "$MQTT_HOST" "${MQTT_PORT:-1883}"
-nc -vz -G 3 "$WHIP_HOST" 8889
-curl -fsS --max-time 4 -o /dev/null -w 'Câmera da arena: HTTP %{http_code}\n' "http://$MQTT_HOST:8080/arena.html"
-
-open http://127.0.0.1:8080
-curl -fsS --max-time 3 http://127.0.0.1:8080/api/status | .venv/bin/python -m json.tool
-```
-
-Se o painel local estiver fechado e `8080` estiver livre, rode a estação neste terminal e deixe-a aberta.
-
-```bash
-if [ -x .build/mediamtx/mediamtx ]; then
-  export MEDIAMTX_BIN="$PWD/.build/mediamtx/mediamtx"
-fi
-.venv/bin/python -m rover station --video --config config/gs.local.json --port 8080
-```
-
-Em outro terminal, carregue o `.env` novamente e execute o monitor. `connected: true` no painel confirma a assinatura MQTT da estação. `status: "online"` indica que o agente publicou presença.
-
-```bash
-set -a
-. ./.env
-set +a
-.venv/bin/python -m rover mqtt-monitor
-```
-
-Para o ensaio com a câmera do Mac, rode o emissor abaixo em outro terminal. Com o POV visível e a janela de teste autorizada, clique em **Ativar WHIP** e confira o vídeo no painel oficial.
-
-```bash
-.venv/bin/python -m rover video-send --source mac-camera --camera-index 0 --host 127.0.0.1 --port 5000 --fps 24 --kbps 1200
-```
-
-```bash
-open "http://$MQTT_HOST:8080/arena.html?path=rover/rover03"
-```
-
-**Câmera da arena.** Se o painel estava aberto antes da troca de Wi-Fi, atualize a página local. A câmera carrega novamente quando o MQTT conecta. O botão **Recarregar câmera** refaz a tentativa sem fechar o POV. Use **Abrir em nova aba** para testar a página oficial fora do quadro da ground station.
-
-```bash
-open "http://$MQTT_HOST:8080/arena.html"
-curl -sS --max-time 5 -D - -o /dev/null "http://$MQTT_HOST:8080/arena.html"
-open "http://$WHIP_HOST:8889/arena/"
-```
-
-O último endereço testa o player direto do MediaMTX, se estiver habilitado no servidor. Se a página abrir em nova aba e falhar na ground station, confira `X-Frame-Options` e `Content-Security-Policy` nos cabeçalhos. Se a página abrir mas ficar sem vídeo, confira com o juiz se o caminho `arena` tem uma fonte ativa.
-
-**Comandos.** Para ensaiar sem o rover físico, inicie um único agente simulado na janela de teste autorizada. Mantenha o monitor aberto.
-
-```bash
-set -a
-. ./.env
-set +a
-.venv/bin/python -m rover agent --mode SIMULATION &
-ROVER_AGENT_PID=$!
-```
-
-Quando o painel indicar **Rover online**, clique em **Parada de emergência** para verificar `cmd/stop` com QoS 1. Rearme o agente simulado no terminal que o iniciou.
-
-```bash
-kill -USR1 "$ROVER_AGENT_PID"
-```
-
-Pressione e solte uma seta em **Manual**. Procure `cmd/vel` com QoS 0 e um último payload com `linear: 0` e `angular: 0`. Para confirmar a troca para **Autônomo**, peça ao árbitro uma rodada ativa para `rover03` e observe a confirmação em `rover/rover03/mode`. Ao encerrar, clique em **Parada de emergência** e termine o agente com `kill -TERM "$ROVER_AGENT_PID"`.
-
-**Terminal 1 — Servidor e agente**
-
-```bash
-set -a
-source .env
-set +a
-
-ipconfig getifaddr en0
-nc -vz -G 3 "$MQTT_HOST" "${MQTT_PORT:-1883}"
-nc -vz -G 3 "$MQTT_HOST" 8080
-nc -vz -G 3 "$MQTT_HOST" 8889
-open "http://$MQTT_HOST:8080/arena.html"
-```
-
-Com a porta MQTT disponível, mantenha o agente em execução.
-
-```bash
-set -a
-source .env && set +a && .venv/bin/python -m rover agent --mode SIMULATION
-```
-
-**Terminal 2 — Ground station**
-
-Defina `WHIP_HOST`, `WHIP_AUTH` e `WHIP_PASSWORD` no `.env` privado. Se MQTT e WHIP estiverem no mesmo servidor, use `WHIP_HOST="$MQTT_HOST"` depois da definição de `MQTT_HOST`. Se a equipe recebeu uma credencial única, use também `WHIP_PASSWORD="$MQTT_PASSWORD"`. Configure `WHIP_AUTH=basic` para HTTP Basic ou `WHIP_AUTH=bearer` para Bearer. O cliente acrescenta o identificador da equipe ao cabeçalho de autenticação. Se o MediaMTX estiver fora do PATH, indique seu executável com `MEDIAMTX_BIN`.
-
-```bash
-set -a
-source .env && set +a && \
-  .venv/bin/python -m rover station --video --config config/gs.local.json
-```
-
-Para ensaiar somente a visualização das duas câmeras, use este comando no Terminal 2.
-
-```bash
-.venv/bin/python -m rover station --video-only --config config/gs.local.json
-```
-
-**Terminal 3 — Câmera do Mac**
-
-```bash
-open http://127.0.0.1:8080
-.venv/bin/python -m rover video-send --source mac-camera
-```
-
-Autorize a câmera quando o macOS solicitar. Se necessário, escolha outra câmera com `--camera-index`. O vídeo do Mac aparece em **POV do rover** e a página oficial aparece em **Arena**.
-
-**Retransmissão ao professor**
-
-Com a estação iniciada usando `--video` e a imagem visível em **POV do rover**, clique em **Ativar WHIP**. Aguarde **WebRTC conectado** e confirme a imagem em movimento no painel do professor, em `http://IP_DO_SERVIDOR:8080/arena.html?path=rover/rover03`. Use **Parar WHIP** para encerrar a publicação.
-
-**Monitor de pacotes MQTT**
-
-Em um terminal adicional, na pasta do projeto, acompanhe as mensagens entregues pelo broker. As linhas mostram tópico, QoS, sinalizador de retenção do pacote recebido e conteúdo. Para conferir quais mensagens o broker reteve, inicie o monitor depois da publicação.
-
-```bash
-set -a
-source .env && set +a && .venv/bin/python -m rover mqtt-monitor
-```
-
-Com o rover online em **MANUAL**, pressione uma seta do painel ou do teclado para começar a enviar `cmd/vel`. Mantenha pressionada para continuar o movimento e solte para enviar velocidade zero. Selecione a junta, informe o ângulo e clique em **Mover junta** para enviar `cmd/arm_joint`. O painel indica o último tópico que a estação enviou, e o monitor mostra a mensagem entregue pelo broker.
-
-### Operação com o rover
-
-```bash
-# Ground station com as variáveis oficiais configuradas
+.venv/bin/python -m pip install -r requirements.txt
+install -m 600 .env.example .env        # preencha com os dados da equipe
+cp config/gs.json config/gs.local.json  # preencha arena_url e arena_kind
+set -a; . ./.env; set +a
 .venv/bin/python -m rover station --video --config config/gs.local.json
-
-# Pi com o agente configurado e rodando
-.venv/bin/python -m rover video-send --source agent --host <IP_GROUND_STATION> --fps 24 --kbps 1200
-
-# Exercício local do pipeline com a ground station e um broker de teste
-.venv/bin/python -m rover video-send --source test --host 127.0.0.1 --fps 24
 ```
 
-O agente publica os frames anotados de visão apenas em loopback para o codificador no Pi. O H.264 chega à estação por UDP/MPEG-TS. O MediaMTX mantém o POV local por WebRTC e o segundo processo retransmite por WHIP sem recodificar. Clique em **Ativar WHIP** após confirmar o destino e o esquema Basic ou Bearer no contrato. O endereço é `http://IP_DO_SERVIDOR:8889/rover/rover03/whip`. O painel distingue sinalização aceita de conexão WebRTC estabelecida.
+Compilar o firmware usado no robô:
 
-Em `config/gs.local.json`, defina `expected_pi_ip` para restringir a recepção UDP ao Pi. O bloco `gamepad` permite configurar índice, botão de habilitação, eixos, inversão e zona morta. O codificador por software reserva margem abaixo de 1.500 kbps para acomodar a variação por GOP.
+```bash
+cd firmware/rover03_v3 && pio run
+```
 
-Em um Pi com codificação disponível e fonte de câmera exclusiva, `--source rpicam` testa o bitstream antes de transmiti-lo. Para compartilhar uma câmera entre YOLO e vídeo, deixe uma única fonte capturá-la. Use o agente como fonte ou prepare uma fonte de rede/segunda câmera para a visão ao usar `rpicam-vid`. Para reduzir CPU, ajuste o FPS de captura e codificação e meça a latência em bancada.
+Executar os testes:
 
-## Contrato e homologação
+```bash
+ROVER_PYTHON=.venv/bin/python ./scripts/test.sh
+```
 
-Os formatos MQTT foram conferidos com as seções 3.1 a 3.3 do contrato distribuído pela organização. A homologação depende da validação com o juiz no broker oficial.
+Passo a passo em [13. Instalação](docs/13-instalacao-e-configuracao.md) e [14. Manual de operação](docs/14-manual-de-operacao.md).
 
-- [Relatório de implementação e matriz de homologação](docs/RELATORIO_IMPLEMENTACAO.md)
-- [Interface MQTT e arena](docs/MQTT.md)
-- [Protocolo Pi–ESP32](docs/SERIAL.md)
-- [Navegação e percepção](docs/NAVEGACAO.md)
-- [Controle, calibração e segurança](docs/CONTROLE_SEGURANCA.md)
+## Documentação detalhada
+
+| Documento | Conteúdo |
+|---|---|
+| [1. Visão geral](docs/01-visao-geral.md) | Contexto, objetivos e o que mudou no projeto |
+| [2. Arquitetura do sistema](docs/02-arquitetura-do-sistema.md) | Diagramas de todos os fluxos |
+| [3. Lista de componentes](docs/03-lista-de-componentes.md) | BOM completa |
+| [4. Projeto mecânico](docs/04-projeto-mecanico.md) | Chassi, torre e mecanismo de coleta |
+| [5. Projeto elétrico](docs/05-projeto-eletrico.md) | Pinagem, alimentação e proteções |
+| [6. Instruções de montagem](docs/06-instrucoes-de-montagem.md) | **Passo a passo com fotografias** |
+| [7. Firmware ESP32](docs/07-firmware-esp32.md) | Controle, protocolo serial e versões |
+| [8. Raspberry Pi](docs/08-raspberry-pi.md) | Agente, serviço e rede |
+| [9. Ground station](docs/09-ground-station.md) | Painel, comandos e vídeo |
+| [10. Comunicação MQTT](docs/10-comunicacao-mqtt.md) | Tópicos, payloads e brokers |
+| [11. Visão computacional](docs/11-visao-computacional.md) | Câmera, AprilTag e YOLO |
+| [12. Navegação autônoma](docs/12-navegacao-autonoma.md) | Lei de controle e validação |
+| [13. Instalação e configuração](docs/13-instalacao-e-configuracao.md) | Preparar o ambiente |
+| [14. Manual de operação](docs/14-manual-de-operacao.md) | Ligar, operar e desligar |
+| [15. Testes e validação](docs/15-testes-e-validacao.md) | Matriz de validação |
+| [16. Resultados da competição](docs/16-resultados-da-competicao.md) | Resultados e análise crítica |
+| [17. Limitações e trabalhos futuros](docs/17-limitacoes-e-trabalhos-futuros.md) | Prioridades |
+| [18. Solução de problemas](docs/18-solucao-de-problemas.md) | Diagnóstico por sintoma |
+| [19. Galeria](docs/19-galeria.md) | Fotografias |
+| [Pendências da entrega](docs/PENDENCIAS_ENTREGA.md) | O que falta confirmar |
+
+Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COMANDOS.md), [YOLO na ground station](docs/YOLO_GS.md), [melhorias do YOLO](docs/YOLO_MELHORIAS.md) e [documentação legada](docs/legado/README.md).
+
+## Estrutura do repositório
+
+```text
+├── README.md
+├── COMANDOS.md                 Guia de comandos da ground station
+├── contrato_competicao.md      Contrato oficial da competição
+├── config/                     Configurações da ground station e do YOLO
+├── docs/                       Documentação técnica
+│   ├── assets/photos/          Fotografias
+│   └── legado/                 Documentos do software de referência
+├── firmware/
+│   ├── rover03_v3/             Firmware usado no robô
+│   └── esp32/                  Firmware de referência (não usado no robô)
+├── raspberry_pi/               Configuração do agente do robô (código pendente)
+├── rover/                      Ground station e agente de referência
+├── scripts/                    Simulação, broker local e testes
+├── tests/                      Testes automatizados
+├── tools/                      Ferramentas do dataset e do YOLO
+└── yolo_gs.py                  Detecção YOLO (experimental)
+```
+
+Os arquivos que tratam do robô construído e os do software de referência estão separados em [1.4](docs/01-visao-geral.md#14-o-que-é-deste-repositório-e-o-que-não-é).

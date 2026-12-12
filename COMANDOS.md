@@ -1,5 +1,7 @@
 # Guia de comandos do Servidor MQTT
 
+> **Escopo (revisão de 12/12/2026).** Este guia reúne os comandos do repositório. No rover03 foram usados a ground station (`python -m rover station`) e, em testes, o `yolo_gs.py`. As seções [Raspberry Pi, ESP32 e calibração](#raspberry-pi-esp32-e-calibração) e [Comandos seriais Pi–ESP32](#comandos-seriais-piesp32) tratam do agente e do firmware **de referência**, que não rodam no robô. Para o robô construído, consulte [docs/08-raspberry-pi.md](docs/08-raspberry-pi.md), [docs/07-firmware-esp32.md](docs/07-firmware-esp32.md) e o [manual de operação](docs/14-manual-de-operacao.md).
+
 Execute os comandos de terminal na pasta `Servidor MQTT`, onde está o [README](README.md). Abra um terminal por processo quando precisar manter broker, agente, estação ou emissor de vídeo rodando ao mesmo tempo. Para encerrar um processo aberto no primeiro plano, pressione **Ctrl+C**.
 
 - [Simulação e ajuda](#simulação-e-ajuda)
@@ -129,7 +131,9 @@ O `yolo_gs.py` lê o RTSP local, detecta os artefatos e publica `detection`, uma
 
 ## Raspberry Pi, ESP32 e calibração
 
-O modo físico exige os perfis locais `config/hardware.local.json` e `firmware/esp32/hardware.local.h` preenchidos, com o mesmo identificador de perfil serial. Siga a [integração de hardware](docs/HARDWARE_PENDENTE.md) e o [procedimento de bancada](docs/CONTROLE_SEGURANCA.md).
+> Referência: esta seção descreve o agente `rover/agent.py` e o firmware `firmware/esp32`, **não usados no rover03**.
+
+O modo físico exige os perfis locais `config/hardware.local.json` e `firmware/esp32/hardware.local.h` preenchidos, com o mesmo identificador de perfil serial. Siga a [integração de hardware](docs/legado/HARDWARE_PENDENTE.md) e o [procedimento de bancada](docs/legado/CONTROLE_SEGURANCA.md).
 
 | Comando | O que faz |
 |---|---|
@@ -189,7 +193,7 @@ Até lá, o painel compensa a inversão só na teleoperação manual:
 
 ## Comandos MQTT
 
-Os tópicos abaixo usam o prefixo `rover/rover03/cmd/`. A ground station envia os comandos com retenção desabilitada e acrescenta `ts` em milissegundos Unix. O painel é o caminho habitual para enviá-los. Consulte os exemplos de payload e as janelas de validade na [interface MQTT](docs/MQTT.md).
+Os tópicos abaixo usam o prefixo `rover/rover03/cmd/`. A ground station envia os comandos com retenção desabilitada e acrescenta `ts` em milissegundos Unix. O painel é o caminho habitual para enviá-los. Consulte os exemplos de payload e as janelas de validade na [interface MQTT](docs/legado/MQTT.md).
 
 | Sufixo | Campos além de `ts` | QoS | Ação |
 |---|---|---|---|
@@ -203,7 +207,9 @@ Os tópicos abaixo usam o prefixo `rover/rover03/cmd/`. A ground station envia o
 
 ## Comandos seriais Pi–ESP32
 
-São mensagens do agente para a placa. A serial exige enquadramento, CRC e sessão conforme o [protocolo Pi–ESP32](docs/SERIAL.md).
+> Referência: protocolo do firmware `firmware/esp32`, **não usado no rover03**. O protocolo real (JSON por linha) está em [docs/07-firmware-esp32.md](docs/07-firmware-esp32.md).
+
+São mensagens do agente para a placa. A serial exige enquadramento, CRC e sessão conforme o [protocolo Pi–ESP32](docs/legado/SERIAL.md).
 
 | Operação | O que faz |
 |---|---|
