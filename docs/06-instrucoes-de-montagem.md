@@ -118,7 +118,7 @@ flowchart LR
 
    Escolha a estria do braço do servo para chegar a essas posições e confira que o curso fica livre.
 7. Aperte os parafusos dos braços e das bielas.
-8. **Calibração dos limites de movimento.** Atenção: o `testador.py` (ver [7.12](07-firmware-esp32.md#712-ferramentas-de-bancada)) começa enviando `q1 = 90` e `q2 = 90` (saturado em 45°) assim que é iniciado, então **as pás se movem para os extremos logo na partida**. Mantenha o curso livre. Depois, envie `q1 0`, `q1 45`, `q1 90`, `q2 0`, `q2 20`, `q2 45` e observe:
+8. **Calibração dos limites de movimento.** Atenção: o `testador.py` (ver [7.12](07-firmware-esp32.md#712-ferramentas-de-bancada)) começa enviando `q1 = 90` e `q2 = 90` (saturado em 45°) assim que é iniciado, então **as pás se movem para os extremos logo na partida**: a inferior sobe e a superior desce ao mesmo tempo. Pelas posições observadas em vídeo, elas podem se tocar. No primeiro teste, deixe uma das bielas solta ou mude os valores iniciais no arquivo. Depois, envie `q1 0`, `q1 45`, `q1 90`, `q2 0`, `q2 20`, `q2 45` e observe:
    - nenhuma pá deve bater em batente, no chassi ou na outra pá em toda a faixa;
    - o servo não deve ficar "zumbindo" parado num extremo (sinal de esforço contra obstáculo);
    - comandos acima do limite (`q1 120`, `q2 90`) devem ficar saturados em 90° e 45° (a telemetria mostra `q1: 90`, `q2: 45`). Isso também confirma que a variante final do firmware está gravada.

@@ -103,7 +103,9 @@ Em **Mecanismo de coleta**, escolha a junta, digite o ângulo e clique em **Move
 4. Transporte em velocidade baixa.
 5. Baixe a pá inferior, abra a superior e **só então recue**.
 
-Os botões de preset (**Inicial**, **Preparar**, **Coletar**, **Transportar**, **Descarregar**) estavam sem calibração em 09/12. Teste cada um com o robô parado antes de usá-lo.
+**Evite Q1 e Q2 no máximo ao mesmo tempo.** A inferior sobe e a superior desce; sem uma peça entre elas, as pás podem se tocar e forçar os servos. Essa conclusão vem das posições observadas em vídeo, não de um teste.
+
+Os botões de preset (**Inicial**, **Preparar**, **Coletar**, **Transportar**, **Descarregar**) estavam sem calibração em 09/12, todos em 90/90, o que leva as duas pás ao extremo. Teste cada um com o robô parado antes de usá-lo.
 
 ## 14.8 Registro de artefatos
 
