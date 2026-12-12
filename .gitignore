@@ -2,6 +2,7 @@
 .env.*
 !.env.example
 .venv/
+.venv-vision/
 __pycache__/
 *.py[cod]
 *.pt
@@ -14,3 +15,15 @@ __pycache__/
 config/*.local.*
 firmware/esp32/hardware.local.h
 *.local.csv
+
+# Ambientes virtuais adicionais (ground station e visão)
+.venv-*/
+
+# Certificados e chaves privadas gerados localmente (ex.: MediaMTX)
+*.key
+*.crt
+*.pem
+
+# Arquivos grandes mantidos fora do Git (datasets, pacotes e saídas de treino)
+*.zip
+runs/
