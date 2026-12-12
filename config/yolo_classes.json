@@ -1,0 +1,63 @@
+{
+  "_leia": [
+    "Mapeamento DEFINITIVO das 30 classes do modelo (forma_cor) para os artefatos do contrato, confirmado oficialmente em 10/12/2026.",
+    "25 classes publicam em rover/rover03/detection (artefato preenchido e confirmado=true). A cor fica no nome da classe (log, preview, status), não no payload: o contrato só tem 'artifact'.",
+    "dado_* = rocha: reconhecida e mostrada, nunca publicada (o contrato não tem rocha entre os artefatos de 'detection'). Rocha exige artefato null.",
+    "Artefatos válidos: hiperboloide, argola_pequena, argola_grande, cilindro, exotico.",
+    "Reinicie o yolo_gs.py depois de editar."
+  ],
+  "decisao": {
+    "conf_quadro_min": 0.35,
+    "janela_s": 1.5,
+    "min_quadros": 8,
+    "conf_media_min": 0.55,
+    "consistencia_min": 0.7,
+    "espera_max_s": 30.0
+  },
+  "classes": {
+    "cilindro_azul":           {"artefato": "cilindro", "confirmado": true},
+    "cilindro_branco":         {"artefato": "cilindro", "confirmado": true},
+    "cilindro_cinza":          {"artefato": "cilindro", "confirmado": true},
+    "cilindro_preto":          {"artefato": "cilindro", "confirmado": true},
+    "cilindro_vermelho":       {"artefato": "cilindro", "confirmado": true},
+
+    "haste_azul":              {"artefato": "hiperboloide", "confirmado": true},
+    "haste_branca":            {"artefato": "hiperboloide", "confirmado": true},
+    "haste_cinza":             {"artefato": "hiperboloide", "confirmado": true},
+    "haste_preta":             {"artefato": "hiperboloide", "confirmado": true},
+    "haste_vermelha":          {"artefato": "hiperboloide", "confirmado": true},
+
+    "anel_azul":               {"artefato": "argola_pequena", "confirmado": true},
+    "anel_branco":             {"artefato": "argola_pequena", "confirmado": true},
+    "anel_cinza":              {"artefato": "argola_pequena", "confirmado": true},
+    "anel_preto":              {"artefato": "argola_pequena", "confirmado": true},
+    "anel_vermelho":           {"artefato": "argola_pequena", "confirmado": true},
+
+    "anel_com_haste_azul":     {"artefato": "argola_grande", "confirmado": true},
+    "anel_com_haste_branco":   {"artefato": "argola_grande", "confirmado": true},
+    "anel_com_haste_cinza":    {"artefato": "argola_grande", "confirmado": true},
+    "anel_com_haste_preto":    {"artefato": "argola_grande", "confirmado": true},
+    "anel_com_haste_vermelho": {"artefato": "argola_grande", "confirmado": true},
+
+    "anel_central_azul":       {"artefato": "exotico", "confirmado": true},
+    "anel_central_branco":     {"artefato": "exotico", "confirmado": true},
+    "anel_central_cinza":      {"artefato": "exotico", "confirmado": true},
+    "anel_central_preto":      {"artefato": "exotico", "confirmado": true},
+    "anel_central_vermelho":   {"artefato": "exotico", "confirmado": true},
+
+    "dado_azul":               {"artefato": null, "rocha": true, "confirmado": true},
+    "dado_branco":             {"artefato": null, "rocha": true, "confirmado": true},
+    "dado_cinza":              {"artefato": null, "rocha": true, "confirmado": true},
+    "dado_preto":              {"artefato": null, "rocha": true, "confirmado": true},
+    "dado_vermelho":           {"artefato": null, "rocha": true, "confirmado": true}
+  },
+  "catalogo_visual": "docs/equivalencia_yolo/index.html",
+  "familias": {
+    "cilindro_*": "cilindro com base alargada -> cilindro",
+    "haste_*": "ampulheta -> hiperboloide",
+    "anel_*": "aro sobre base curta -> argola_pequena",
+    "anel_com_haste_*": "aro sobre haste -> argola_grande",
+    "anel_central_*": "barra plana com furo no meio -> exotico",
+    "dado_*": "icosaedro pequeno -> rocha (não publicada)"
+  }
+}

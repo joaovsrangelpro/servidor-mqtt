@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equivalência YOLO e contrato</title>
+<meta name="claude:search" content="Catálogo visual que compara as 30 classes de um detector YOLO de objetos impressos em 3D com os cinco artefatos de um contrato de competição de robótica. Mostra fotos anotadas, recortes por cor, tamanhos relativos, a equivalência oficial de cada família (cinco artefatos e uma rocha que não é publicada) e erros de anotação encontrados. Parece uma prancha de identificação ou um catálogo de peças.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap">
+<style>
+/* VOICE work: uma prancha de identificação para a equipe decidir e o professor confirmar
+   IDEA catálogo de peças: cada família do modelo é um espécime com as 5 cores, seta para o nome oficial
+   PICTURE as duas fotos reais dos jogos azul e vermelho, anotadas com o nome do contrato
+   COLOUR branco, tinta quase preta, o azul e o vermelho das próprias peças impressas
+   TYPE Archivo 800 nos títulos + Archivo no texto
+   LAYOUT título e veredito no topo, fotos lado a lado; abaixo, tabela-catálogo de 6 linhas; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#12151c,#e9ecf1);--mute:light-dark(#5b6270,#9aa3b2);--rule:light-dark(#dfe2e7,#2a303a);--panel:light-dark(#f4f5f7,#171b22);--blue:light-dark(#1d5fbf,#6aa2f2);--red:light-dark(#c8321f,#f07a68)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:800;font-size:clamp(22px,2.6vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;max-width:62ch}
+.muted{color:var(--mute)}
+img{max-width:100%;display:block}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:clamp(20px,3vw,40px);align-items:start}
+.tally{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.tally div{border-top:3px solid var(--ink);padding-top:6px}
+.tally b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1;font-weight:800}
+.tally span{font-size:14px;color:var(--mute)}
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.photos figure{margin:0}
+.photos img{border-radius:4px;width:100%;aspect-ratio:4/3;object-fit:cover}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.verdict{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.verdict li{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+code,.cls{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap;border:1.5px solid currentColor}
+.c-alta{background:var(--blue);border-color:var(--blue);color:#fff}
+.c-media{color:var(--blue)}
+.c-baixa{color:var(--red);border-style:dashed}
+.c-rocha{color:var(--mute);border-style:dashed}
+.art{font-weight:800;white-space:nowrap}
+.cat{border-top:2px solid var(--ink)}
+.row{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,2.6fr) minmax(170px,1.2fr);gap:18px;padding:18px 0;border-bottom:1px solid var(--rule);align-items:center}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.strip figure{margin:0}
+.strip img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:3px;background:#fff}
+.strip figcaption{font-size:13px;margin-top:3px;text-align:center}
+.to .art{font-size:22px;display:block;margin-bottom:6px}
+.to p{font-size:15px;margin:8px 0 0}
+.fam .cls{font-size:15px;font-weight:600;color:var(--ink)}
+.fam small{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+.bars{display:grid;gap:12px;margin-top:12px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.track{height:22px;background:var(--panel);border-radius:3px;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--blue);border-radius:3px}
+.fill.w{background:color-mix(in srgb,var(--blue) 40%,transparent)}
+.bar b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mute);margin-top:4px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--blue)}
+.legend i.w{background:color-mix(in srgb,var(--blue) 40%,transparent)}
+.panel{background:var(--panel);border-radius:6px;padding:clamp(16px,2.4vw,24px)}
+ol{padding-left:1.3em;margin:0}
+ol li{margin-bottom:10px}
+.errs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.errs figure{margin:0}
+.errs img{border-radius:4px;width:100%}
+pre{overflow-x:auto;background:var(--panel);border-radius:6px;padding:14px;font-size:13px;line-height:1.5;margin:10px 0 0}
+button{font:600 15px Archivo,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--panel)}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.foot{font-size:14px;color:var(--mute);border-top:1px solid var(--rule);padding-top:14px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}.row .to{grid-column:1/-1}}
+@media(max-width:600px){.photos,.two,.errs{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}.strip{gap:4px}.bar{grid-template-columns:7.5em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+<header class="band">
+<div class="wrap top">
+  <div>
+    <h1>Equivalência das classes do YOLO com o contrato</h1>
+    <p class="lead">Equivalência <b>confirmada oficialmente</b> em 10/12/2026. Cinco famílias viram os cinco artefatos do contrato; o <b>dado</b> é uma <b>rocha</b>: o robô reconhece, mas nunca envia ao servidor.</p>
+    <div class="tally">
+      <div><b>30</b><span>classes no modelo</span></div>
+      <div><b>6</b><span>formas (× 5 cores)</span></div>
+      <div><b>25</b><span>classes publicadas · 5 rochas</span></div>
+    </div>
+    <ul class="verdict" id="verdict"></ul>
+  </div>
+  <div class="photos">
+    <figure><img src="img/cena_azul.jpg" alt="Jogo azul: cilindro, anel, anel com haste e ampulheta, anotados com o nome do contrato"><figcaption>Jogo azul, foto do dataset. Em destaque, o nome no contrato; embaixo, a classe do YOLO.</figcaption></figure>
+    <figure><img src="img/cena_vermelha.jpg" alt="Jogo vermelho: ampulheta, anel, anel com haste e cilindro, anotados"><figcaption>Jogo vermelho. Cada cor tem as mesmas 4 peças, o que ajuda a separar uma forma da outra.</figcaption></figure>
+  </div>
+</div>
+</header>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>Catálogo: o que cada classe é e como traduzir</h2>
+  <p class="muted">Recortes reais do dataset, uma imagem por cor, com a caixa de tamanho mediano de cada classe. A tradução vale para as 5 cores da família; a cor continua no nome da classe (log e preview), porque o payload do contrato só leva o artefato.</p>
+  <div class="cat" id="cat"></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
+  <div>
+    <h2>Pequena e grande diferem na altura, não no aro</h2>
+    <p>Comparei as caixas das peças que aparecem juntas na mesma foto, ou seja, na mesma distância. Os valores são medianas, em relação ao anel com haste.</p>
+    <div class="bars" id="bars"></div>
+    <div class="legend"><span><i></i>altura</span><span><i class="w"></i>largura</span></div>
+    <p class="muted" style="margin-top:12px">O anel baixo tem 68% da altura do anel com haste e praticamente a mesma largura (1,06×), porque os dois usam o mesmo aro: "pequena" e "grande" se referem ao tamanho total da peça. Atenção: o modelo atual separa as duas pelo aro e quase não olha a haste; ver <span class="cls">docs/YOLO_MELHORIAS.md</span>.</p>
+  </div>
+  <div>
+    <h2>Exótico e rocha</h2>
+    <div class="photos">
+      <figure><img src="img/cena_anel_central.jpg" alt="Barras planas com furo central em vermelho, cinza, azul e branco"><figcaption><span class="cls">anel_central_*</span> → <b>exotico</b>: barra plana com furo no meio.</figcaption></figure>
+      <figure><img src="img/cena_dado.jpg" alt="Quatro dados vermelhos de 20 faces sobre a mesa"><figcaption><span class="cls">dado_*</span> → <b>rocha</b>: icosaedro pequeno, não é artefato.</figcaption></figure>
+    </div>
+    <p style="margin-top:12px">O contrato só aceita <span class="cls">hiperboloide | argola_pequena | argola_grande | cilindro | exotico</span> em <span class="cls">detection</span> e não fala de rochas. Por isso a rocha não tem publicação nem pontuação: o <span class="cls">yolo_gs.py</span> a mostra no preview, registra no log e não envia nada. Se uma rocha for o objeto estável diante do robô, nada é publicado e o episódio continua esperando o artefato.</p>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap two">
+  <div class="panel">
+    <h2>Respostas oficiais</h2>
+    <ol>
+      <li>A ampulheta (<span class="cls">haste_*</span>) é o <b>hiperboloide</b>.</li>
+      <li>Aro sobre base curta (<span class="cls">anel_*</span>) é a <b>argola pequena</b>; aro sobre haste (<span class="cls">anel_com_haste_*</span>) é a <b>argola grande</b>.</li>
+      <li>A barra com furo central (<span class="cls">anel_central_*</span>) é o <b>exótico</b>; o dado (<span class="cls">dado_*</span>) é <b>rocha</b>.</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Erros de anotação no dataset</h2>
+    <p>A auditoria completa achou <b>61 caixas com rótulo errado</b> (lista em <span class="cls">config/correcoes_rotulos.json</span>): ampulhetas e argolas pequenas rotuladas como cilindro, dados pretos como cilindro e 30 barras pretas com furo como argola com haste. Três exemplos:</p>
+    <div class="errs">
+      <figure><img src="img/suspeito_cilindro_branco.jpg" alt="Anel branco rotulado como cilindro_branco"><figcaption>Anel branco rotulado <span class="cls">cilindro_branco</span></figcaption></figure>
+      <figure><img src="img/suspeito_cilindro_cinza.jpg" alt="Ampulheta cinza deitada rotulada como cilindro_cinza"><figcaption>Ampulheta cinza rotulada <span class="cls">cilindro_cinza</span></figcaption></figure>
+      <figure><img src="img/suspeito_anel_com_haste_preto.jpg" alt="Barra preta com furo rotulada como anel_com_haste_preto"><figcaption>Barra com furo rotulada <span class="cls">anel_com_haste_preto</span></figcaption></figure>
+    </div>
+    <p class="muted" style="margin-top:10px">Os rótulos foram corrigidos numa cópia do dataset e usados no fine-tuning; o modelo original fica preservado. Detalhes em <span class="cls">docs/YOLO_MELHORIAS.md</span>.</p>
+  </div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+  <h2>Como está no <span class="cls">config/yolo_classes.json</span></h2>
+  <p>As 30 classes estão confirmadas. As 25 dos cinco artefatos publicam (uma vez por artefato, depois do filtro de estabilidade); as 5 de <span class="cls">dado_*</span> têm <span class="cls">"rocha": true</span> e <span class="cls">"artefato": null</span>, então nunca publicam.</p>
+  <button type="button" id="copy">Copiar tabela de tradução</button> <span id="copied" class="muted" role="status"></span>
+  <pre id="map"></pre>
+  <p class="foot" style="margin-top:24px">Fonte: dataset Roboflow "ENG4061 Object Detection" v1, com 606 imagens. As classes vêm do <span class="cls">ENG4061_modelo_best.pt</span> (YOLO11s, 30 classes). Os tamanhos são medianas das caixas anotadas em 640×480, tiradas das 26 fotos em que as famílias aparecem juntas.</p>
+</div>
+</section>
+
+<script>
+{
+const COLS = {padrao: ["azul","branco","cinza","preto","vermelho"], haste: ["azul","branca","cinza","preta","vermelha"]};
+const CONF = {ok: ["c-alta", "Confirmado"], rocha: ["c-rocha", "Rocha · não publica"]};
+const FAMS = [
+  {fam: "cilindro", desc: "Cilindro reto com base alargada", art: "cilindro", conf: "ok", ok: true,
+   why: "A forma e o nome coincidem. Aparece nos quatro jogos por cor."},
+  {fam: "haste", desc: "Ampulheta: estreita no meio, larga nas pontas", art: "hiperboloide", conf: "ok", ok: true,
+   why: "O perfil de ampulheta é a definição de hiperboloide de uma folha. \"Haste\" foi só o apelido usado na anotação."},
+  {fam: "anel", desc: "Aro sobre uma base curta", art: "argola_pequena", conf: "ok", ok: true,
+   why: "Usa o mesmo aro do anel com haste, mas tem só 68% da altura dele."},
+  {fam: "anel_com_haste", desc: "O mesmo aro erguido sobre uma haste", art: "argola_grande", conf: "ok", ok: true,
+   why: "O mesmo aro erguido numa haste: a peça mais alta de cada jogo."},
+  {fam: "anel_central", desc: "Barra plana com furo no meio", art: "exotico", conf: "ok", ok: true,
+   why: "A única forma restante entre os artefatos: barra plana com furo."},
+  {fam: "dado", desc: "Icosaedro, o dado de 20 faces, pequeno", art: "rocha", conf: "rocha", ok: false,
+   why: "Rocha: não é artefato do contrato. Reconhecida e mostrada, nunca publicada."}
+];
+const SIZES = [["anel com haste", 1.00, 1.00], ["haste", 0.94, 0.98], ["anel", 0.68, 1.06], ["cilindro", 0.68, 0.68]];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const chip = c => `<span class="chip ${CONF[c][0]}">${CONF[c][1]}</span>`;
+const colors = f => COLS[f] || COLS.padrao;
+
+document.getElementById("verdict").innerHTML = FAMS.map(f =>
+  `<li><span class="cls">${esc(f.fam)}_*</span><span aria-hidden="true">→</span><span class="art">${esc(f.art)}</span>${chip(f.conf)}</li>`).join("");
+
+document.getElementById("cat").innerHTML = FAMS.map(f => `
+  <div class="row">
+    <div class="fam"><span class="cls">${esc(f.fam)}_*</span><small>${esc(f.desc)}</small></div>
+    <div class="strip">${colors(f.fam).map(c => `<figure><img loading="lazy" src="img/${esc(f.fam)}_${c}.jpg" alt="${esc(f.fam)}_${c}"><figcaption>${c}</figcaption></figure>`).join("")}</div>
+    <div class="to"><span class="art">${esc(f.art)}</span>${chip(f.conf)}<p>${esc(f.why)}</p></div>
+  </div>`).join("");
+
+const max = Math.max(...SIZES.flatMap(s => [s[1], s[2]]));
+document.getElementById("bars").innerHTML = SIZES.map(([n, h, w]) => `
+  <div class="bar"><span>${esc(n)}</span>
+    <div style="display:grid;gap:3px">
+      <div class="track"><div class="fill" style="width:${(100*h/max).toFixed(1)}%"></div></div>
+      <div class="track" style="height:12px"><div class="fill w" style="width:${(100*w/max).toFixed(1)}%"></div></div>
+    </div>
+    <b>${h.toFixed(2).replace(".", ",")}</b></div>`).join("");
+
+const table = FAMS.map(f => `${(f.fam + "_*").padEnd(18)} -> ${f.art.padEnd(15)} ${f.ok ? "publica" : "nunca publica"}`).join("\n");
+document.getElementById("map").textContent = table;
+document.getElementById("copy").addEventListener("click", async () => {
+  const out = document.getElementById("copied");
+  try { await navigator.clipboard.writeText(table); out.textContent = "Copiado."; }
+  catch { out.textContent = "Não foi possível copiar; selecione o texto abaixo."; }
+});
+}
+</script>
+</body>
+</html>

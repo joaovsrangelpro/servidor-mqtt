@@ -36,6 +36,13 @@ async function control(name, payload = {}, domain = "mqtt", extra = {}) {
 }
 
 const directions = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+// COMPENSAÇÃO TEMPORÁRIA (10/12/2026): os lados físicos dos motores do rover03 estão
+// trocados (ver Firmware_V3_Rover03/LEIA-ME.md). Os botões ←/→ do painel já foram
+// invertidos em index.html. Este mapa faz as setas do teclado enviarem o mesmo
+// cmd/vel dos botões correspondentes: tecla ← = botão ← (angular < 0), tecla → = botão
+// → (angular > 0). Remover junto com a troca dos botões quando o firmware for corrigido.
+const keyboardDirections = {ArrowUp: "ArrowUp", ArrowDown: "ArrowDown",
+                            ArrowLeft: "ArrowRight", ArrowRight: "ArrowLeft"};
 function readGamepad() {
   const settings = current?.gamepad;
   const pad = settings && navigator.getGamepads?.()[settings.index];
@@ -99,11 +106,11 @@ window.addEventListener("keydown", event => {
   }
   if (directions.has(event.key) && !["INPUT", "SELECT", "TEXTAREA"].includes(event.target.tagName)) {
     event.preventDefault();
-    if (!event.repeat) pressDirection(event.key);
+    if (!event.repeat) pressDirection(keyboardDirections[event.key]);
   }
 });
 window.addEventListener("keyup", event => {
-  keys.delete(event.key);
+  keys.delete(keyboardDirections[event.key] ?? event.key);
   if (!keys.size && !readGamepad().held) sendZero();
 });
 window.addEventListener("blur", release);

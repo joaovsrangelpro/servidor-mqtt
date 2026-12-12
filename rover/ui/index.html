@@ -50,9 +50,9 @@
         <p id="autonomy" role="status" hidden>Navegação em curso. O rover exige modo autônomo nesta etapa.</p>
         <div class="drive">
           <button data-drive="ArrowUp" aria-label="Avançar">↑</button>
-          <button data-drive="ArrowLeft" aria-label="Girar à esquerda">←</button>
+          <button data-drive="ArrowRight" aria-label="Girar à esquerda">←</button>
           <button data-drive="ArrowDown" aria-label="Recuar">↓</button>
-          <button data-drive="ArrowRight" aria-label="Girar à direita">→</button>
+          <button data-drive="ArrowLeft" aria-label="Girar à direita">→</button>
         </div>
         <label class="speed">Limite manual <output id="speed-value">45%</output>
           <input type="range" id="speed" min="10" max="100" value="45">
@@ -66,10 +66,12 @@
         </div>
       </article>
       <article>
-        <div class="heading"><h2>Pá e vassoura</h2></div>
+        <div class="heading"><h2>Mecanismo de coleta</h2></div>
         <form id="arm">
+          <!-- Dois GDL rotacionais: pá inferior (Q1, GPIO 18) e pá superior (Q2, GPIO 19).
+               Os valores preservam os identificadores MQTT do contrato: "pa" → q1, "elevacao" → q2. -->
           <label>Junta
-            <select name="joint"><option value="pa">Rotação da pá</option><option value="avanco">Avanço da vassoura</option><option value="elevacao">Elevação da vassoura</option></select>
+            <select name="joint"><option value="pa">Rotação da pá inferior</option><option value="elevacao">Rotação da pá superior</option></select>
           </label>
           <label>Ângulo lógico
             <input type="number" name="angle" min="0" max="180" step="any" value="80" required>

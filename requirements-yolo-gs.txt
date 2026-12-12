@@ -1,0 +1,11 @@
+# Ambiente da visão na ground station (macOS Apple Silicon), Python 3.11:
+#   /opt/homebrew/bin/python3.11 -m venv .venv-vision
+#   .venv-vision/bin/python -m pip install -r requirements-yolo-gs.txt
+# Versões validadas em 10/12/2026 (MPS do M4 estável).
+torch==2.15.0
+torchvision==0.29.2
+ultralytics==8.4.233
+opencv-python==4.14.0.94
+numpy==2.4.6
+paho-mqtt==2.2.0
+pupil-apriltags==1.0.4.post11

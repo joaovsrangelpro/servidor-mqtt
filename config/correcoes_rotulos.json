@@ -1,0 +1,493 @@
+{
+ "_leia": "Correções de rótulo do dataset Roboflow v2 (30 classes), auditadas visualmente em 10/12/2026. tools/corrigir_dataset.py aplica cada item só se a linha ainda tiver a classe 'de'. Ver docs/YOLO_MELHORIAS.md.",
+ "correcoes": [
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_06_Pro_jpg.rf.da960b41d5c22ede3465d4aff0f5c069",
+   "linha": 1,
+   "de": "cilindro_branco",
+   "para": "haste_branca",
+   "motivo": "ampulheta branca rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_09_Pro_jpg.rf.c8a76b2d2f14a66769c9b4d6ff86b4f1",
+   "linha": 0,
+   "de": "cilindro_branco",
+   "para": "haste_branca",
+   "motivo": "ampulheta branca rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_10_Pro_jpg.rf.1696fc4e40999df537711442ec940032",
+   "linha": 0,
+   "de": "cilindro_branco",
+   "para": "haste_branca",
+   "motivo": "ampulheta branca rotulada como cilindro"
+  },
+  {
+   "split": "test",
+   "arquivo": "WIN_20261007_13_32_11_Pro_jpg.rf.2e1c1e1c1c66d73a277b1a558d2d9aae",
+   "linha": 0,
+   "de": "cilindro_branco",
+   "para": "haste_branca",
+   "motivo": "ampulheta branca rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_33_58_Pro_jpg.rf.d0cce25c175834dd5134bcc15a31fbcb",
+   "linha": 0,
+   "de": "cilindro_branco",
+   "para": "anel_branco",
+   "motivo": "argola pequena branca rotulada como cilindro"
+  },
+  {
+   "split": "test",
+   "arquivo": "WIN_20261007_13_33_57_Pro_jpg.rf.7fd726360e9dd43eafde4f19141a5b45",
+   "linha": 0,
+   "de": "cilindro_branco",
+   "para": "anel_branco",
+   "motivo": "argola pequena branca rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_31_56_Pro_jpg.rf.40224ade61e431f16179bada9bba7fad",
+   "linha": 0,
+   "de": "cilindro_azul",
+   "para": "haste_azul",
+   "motivo": "ampulheta azul rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_31_57_Pro_jpg.rf.9e449c7244458580c9ea1d474379e525",
+   "linha": 0,
+   "de": "cilindro_azul",
+   "para": "haste_azul",
+   "motivo": "ampulheta azul rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_13_Pro_jpg.rf.034c7a909e35eefe55e5fca498ad13a7",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_14_Pro_jpg.rf.a1687ef14748b3c653b45e5ae8195af6",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_16_Pro_jpg.rf.769473e892218e3aa431cb6d6697375d",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_17_Pro_jpg.rf.06343b669bbde482f512933c68d76650",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_21_Pro_jpg.rf.e785ee5bfdda56baea3075d99d2a33e5",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_22_Pro_jpg.rf.b17b732b23bb31a30f441c2c98a72327",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "valid",
+   "arquivo": "WIN_20261007_13_32_20_Pro_jpg.rf.565379b8072773f65a7b517a21cf9ff5",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "test",
+   "arquivo": "WIN_20261007_13_32_20_Pro-2-_jpg.rf.5904224a605c396a6a76966eb81a12cb",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "haste_cinza",
+   "motivo": "ampulheta cinza rotulada como cilindro"
+  },
+  {
+   "split": "valid",
+   "arquivo": "WIN_20261007_13_34_15_Pro_jpg.rf.8b3db33c280135f6d6ba19d92116a96d",
+   "linha": 0,
+   "de": "cilindro_cinza",
+   "para": "anel_cinza",
+   "motivo": "argola pequena cinza rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_00_Pro_jpg.rf.fceb5a5704c7e2909d7b08921c34cef5",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "haste_preta",
+   "motivo": "ampulheta preta rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_01_Pro_jpg.rf.87ab111896bec7ebc9973279825fcde0",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "haste_preta",
+   "motivo": "ampulheta preta rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_02_Pro_jpg.rf.41dd44cb3c2b7ec0e3a2476bbea71bcc",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "haste_preta",
+   "motivo": "ampulheta preta rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_32_03_Pro_jpg.rf.a3f96ae7902caaff73b3cda6e1e8af2b",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "haste_preta",
+   "motivo": "ampulheta preta rotulada como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_15_Pro-2-_jpg.rf.12ae682c65fe4e32d542182729fd72dc",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_15_Pro-2-_jpg.rf.12ae682c65fe4e32d542182729fd72dc",
+   "linha": 1,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_15_Pro-2-_jpg.rf.12ae682c65fe4e32d542182729fd72dc",
+   "linha": 2,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_21_Pro-2-_jpg.rf.627c6458759114b70d930f6034294ca9",
+   "linha": 0,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_21_Pro-2-_jpg.rf.627c6458759114b70d930f6034294ca9",
+   "linha": 1,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_21_Pro-2-_jpg.rf.627c6458759114b70d930f6034294ca9",
+   "linha": 2,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261007_13_36_21_Pro-2-_jpg.rf.627c6458759114b70d930f6034294ca9",
+   "linha": 3,
+   "de": "cilindro_preto",
+   "para": "dado_preto",
+   "motivo": "dado preto rotulado como cilindro"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0196_jpg.rf.819e633fb1134b2d2f04e314639cc7b2",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0204_jpg.rf.ddd5977bb079a96c390d230147eae5e6",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0209_jpg.rf.df518b8bb6c62eb69b7e14adb6d778f5",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0217_jpg.rf.13831abdaf84d0143e6f8fc9c62f679e",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0220_jpg.rf.14b27598a2dcf64f759e021272656566",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0222_jpg.rf.bc96c02b247fc17610a536fe11dd7b82",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0224_jpg.rf.70333cac088db3f035548a45e1f7c223",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0225_jpg.rf.95d454faff1a0aafc20e248d9bb592a1",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0226_jpg.rf.b86946ae24994c36216b47de4dae3f04",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0227_jpg.rf.60cfd2fe99a434f2b5edcaeb989681c0",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0228_jpg.rf.4293f90318c17de5ac17fc7409440bdb",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0230_jpg.rf.ebf19d61433a9cf24ef510224375502f",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0231_jpg.rf.495992c6f9574fe42126cfd157b6f374",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0232_jpg.rf.e72bc0c053482e1db5c8df216ec07c57",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0238_jpg.rf.8f5717d4e79d0b4606f0433a0752a306",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0239_jpg.rf.a3e1fa5ca45415433b3bfbe8a7a442c3",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0242_jpg.rf.2d28e669fed12c731017cad0c5cb034a",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0243_jpg.rf.76b81324dcfef8d5cd1052660163d651",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0247_jpg.rf.223eabe52a09d83a13d91d9da8eb8012",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0248_jpg.rf.5ec15a7188d8302ca158b0004c92a28c",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0249_jpg.rf.2d1c90f906dce5528f330a0f65b96e31",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "foto_0251_jpg.rf.37d4476962da22e4fb2fdb3f4f0f1723",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "valid",
+   "arquivo": "foto_0234_jpg.rf.9678aa3e6c4f42e3f7ea9e930244ae11",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "valid",
+   "arquivo": "foto_0235_jpg.rf.085f6750151d13fbf54637a100b42636",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "valid",
+   "arquivo": "foto_0237_jpg.rf.3f7491496ac9e1655103b3b5ab4deb86",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "valid",
+   "arquivo": "foto_0240_jpg.rf.3a4c1b96aaab729a0597e26909e34050",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "valid",
+   "arquivo": "foto_0246_jpg.rf.7a3f51c41531f1b141b9552907744db4",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "test",
+   "arquivo": "foto_0212_jpg.rf.878bf863808d9623e3f9285cf31528f1",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "test",
+   "arquivo": "foto_0236_jpg.rf.765d26de3f48419e7699cdc3c2c0635b",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "test",
+   "arquivo": "foto_0241_jpg.rf.65c408eaf4b416c4282678b5a86f0a31",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_central_preto",
+   "motivo": "barra com furo preta rotulada como anel_com_haste"
+  },
+  {
+   "split": "train",
+   "arquivo": "WIN_20261001_15_46_39_Pro_jpg.rf.05aaf3bbe4a84c9ad7db2f466b286e93",
+   "linha": 0,
+   "de": "anel_com_haste_preto",
+   "para": "anel_com_haste_branco",
+   "motivo": "argola com haste BRANCA rotulada como preta"
+  },
+  {
+   "split": "valid",
+   "arquivo": "WIN_20261007_13_28_35_Pro_jpg.rf.8de217904178f907ea32c3299a8eacd7",
+   "linha": 0,
+   "de": "anel_central_preto",
+   "para": "anel_com_haste_preto",
+   "motivo": "argola com haste preta rotulada como barra com furo"
+  },
+  {
+   "split": "valid",
+   "arquivo": "WIN_20261007_13_28_35_Pro_jpg.rf.8de217904178f907ea32c3299a8eacd7",
+   "linha": 1,
+   "de": "anel_central_cinza",
+   "para": "anel_com_haste_cinza",
+   "motivo": "argola com haste cinza rotulada como barra com furo"
+  }
+ ]
+}

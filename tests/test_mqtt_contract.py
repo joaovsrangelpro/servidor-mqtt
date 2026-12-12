@@ -149,6 +149,52 @@ class CommandTests(TestCase):
         self.assertEqual(broker.history[-1], (PREFIX + "cmd/vel", b'{"ts":1792650010000,"linear":0.4,"angular":0}',
                                               0, False))
 
+    def test_collection_panel_exposes_two_rotational_joints_with_contract_ids(self):
+        """Painel "Mecanismo de coleta": pá inferior (Q1) = "pa", pá superior (Q2) = "elevacao", sem "avanco"."""
+        from html.parser import HTMLParser
+        from pathlib import Path
+
+        class Panel(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.options, self.presets, self.headings, self._tag, self._value = [], [], [], None, None
+
+            def handle_starttag(self, tag, attrs):
+                attrs = dict(attrs)
+                self._tag, self._value = tag, attrs.get("value")
+                if "data-preset" in attrs:
+                    self.presets.append(attrs["data-preset"])
+
+            def handle_data(self, data):
+                if self._tag == "option" and data.strip():
+                    self.options.append((self._value, data.strip()))
+                elif self._tag == "h2" and data.strip():
+                    self.headings.append(data.strip())
+                self._tag = None
+
+        panel = Panel()
+        panel.feed((Path(__file__).parents[1] / "rover" / "ui" / "index.html").read_text(encoding="utf-8"))
+        self.assertIn("Mecanismo de coleta", panel.headings)
+        self.assertNotIn("Pá e vassoura", panel.headings)
+        joints = [(v, t) for v, t in panel.options if t.startswith("Rotação da pá")]
+        self.assertEqual(joints, [("pa", "Rotação da pá inferior"), ("elevacao", "Rotação da pá superior")])
+        self.assertNotIn("avanco", [v for v, _ in panel.options])
+        self.assertEqual(panel.presets, ["HOME", "READY", "COLLECT", "TRANSPORT", "RELEASE"])
+
+        broker = MemoryBroker()
+        station = Station(MemoryClient(broker, ()), {})
+        with patch("rover.contract.time.time_ns", return_value=TS * 1_000_000):
+            for joint, _ in joints:
+                station.control({"name": "arm_joint", "payload": {"joint": joint, "angle": 80}})
+                self.assertEqual(broker.history[-1], (PREFIX + "cmd/arm_joint",
+                                                      b'{"ts":1792650010000,"joint":"%s","angle":80}' % joint.encode(),
+                                                      1, False))
+            for preset in panel.presets:
+                station.control({"name": "arm_preset", "payload": {"preset": preset}})
+                self.assertEqual(broker.history[-1], (PREFIX + "cmd/arm_preset",
+                                                      b'{"ts":1792650010000,"preset":"%s"}' % preset.encode(), 1, False))
+        self.assertFalse(broker.retained)
+
     def test_agent_actuates_reference_arm_and_local_controls(self):
         sim = Scenario()
         sim.step()
