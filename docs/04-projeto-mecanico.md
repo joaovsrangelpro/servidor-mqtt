@@ -2,7 +2,7 @@
 
 Anterior: [3. Lista de componentes](03-lista-de-componentes.md) · [Índice](../README.md#documentação-detalhada) · Próximo: [5. Projeto elétrico](05-projeto-eletrico.md)
 
-> **Fontes e limites.** Esta página se baseia nas fotografias de 11/12/2026, nos vídeos de montagem e teste de 10 e 11/12, no firmware e no documento de estado do projeto (09/12). Não foram encontrados modelos CAD, arquivos STL nem desenhos técnicos. Dimensões sem medição aparecem como **[A CONFIRMAR]** e estão em [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md).
+> **Fontes e limites.** Esta página se baseia nas fotografias de 11/12/2026, nos vídeos de montagem e teste de 10 e 11/12, no firmware e no documento de estado do projeto (09/12). Os modelos 3D estão em [`cad/`](../cad/README.md), e suas dimensões e parafusos nas [especificações de montagem](../ENG4061%20-%20especificacoes%20de%20montagem.md). **O robô real difere do modelo**: veja a [lista de adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real). Dimensões sem medição aparecem como **[A CONFIRMAR]** e estão em [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md).
 
 ## 4.1 Concepção geral
 
@@ -128,8 +128,8 @@ Os ângulos exatos usados em cada passo da prova não foram registrados.
 
 | Item | Construção observada |
 |---|---|
-| Fixação dos servos | Na face dianteira da caixa da bateria, com parafusos e reforço de cola quente |
-| Transmissão | Braço do servo → biela preta articulada por parafuso → pá. Não é acoplamento direto |
+| Fixação dos servos | Abas de baixo no Suporte Servo Pá. Em cima, **cola quente** na caixa da bateria: a Travessa Servos do modelo não foi montada |
+| Transmissão | Braço do servo → biela preta articulada por parafuso → pá. Não é acoplamento direto. A da pá inferior usa peças perfuradas de servo e cola quente |
 | Pá superior | Gira em um eixo de madeira apoiado em duas colunas impressas |
 | Pá inferior | Articulada na base das colunas, à frente do eixo das rodas |
 | Batentes mecânicos | Nenhum identificado. Os limites são lógicos |
@@ -149,22 +149,30 @@ Os modelos 3D originais, portanto, **não representam** as pás usadas na prova.
 
 ### 4.4.6 Presets
 
-O painel oferece cinco presets (`HOME`, `READY`, `COLLECT`, `TRANSPORT`, `RELEASE`), traduzidos pelo `robo_agente.py`. Em 09/12 todos estavam em 90°/90°, sem calibração; com o firmware final, 90° em Q2 é saturado em 45°. Se não foram alterados depois, todos levariam a pá inferior ao alto e fechariam a superior. Os valores usados na prova devem ser conferidos no Pi [A CONFIRMAR].
+O painel oferece cinco presets (`HOME`, `READY`, `COLLECT`, `TRANSPORT`, `RELEASE`), traduzidos pelo `robo_agente.py`. Em 09/12 todos estavam em 90°/90°, sem calibração; com o firmware final, 90° em Q2 é saturado em 45°. Se não foram alterados depois, todos levariam a pá inferior ao alto e fechariam a superior. Os valores usados na prova não são conhecidos, porque o código do agente não está disponível.
 
 ## 4.5 Peças impressas em 3D e fixação
 
-| Peça | Fixação observada | Arquivo, material e parâmetros |
+![Peças impressas do modelo](assets/cad/pecas-impressas.png)
+
+*Peças do modelo 3D, geradas a partir dos STL. As escalas são diferentes entre si.*
+
+| Peça | Fixação observada no robô | Arquivo em [`cad/stl/`](../cad/README.md) |
 |---|---|---|
-| Placas e colunas da torre | Encaixe e parafusos, com espaçadores sobre o chassi | [A CONFIRMAR] |
-| Mastro da câmera | Sobre a torre; câmera presa com fita | [A CONFIRMAR] |
-| Caixa da bateria | Sobre os motores | [A CONFIRMAR] |
-| Colunas das pás | Na frente do chassi | [A CONFIRMAR] |
-| Pá inferior | Articulada; movida por biela | [A CONFIRMAR]; cortada após a impressão |
-| Pá superior | Eixo de madeira; movida por biela | [A CONFIRMAR]; modificada após a impressão |
+| Chassi | Motores NXT entre o corpo central e as laterais | `chassi-central`, `chassi-lateral-direita`, `chassi-lateral-esquerda` |
+| Placas e colunas da torre | Encaixe e parafusos | `1-andar`, `2-andar`, `3-andar` |
+| Mastro da câmera | Sobre a torre; câmera presa com fita | `torre-camera`, `bacia-camera` |
+| Caixa da bateria | Sobre os motores, sem a tampa | `base-caixa-bateria`, `caixa-bateria`, `tampa-bateria` (não usada) |
+| Suporte dos servos | Na frente do chassi | `suporte-servo-pa`, `travessa-servos` (não usada) |
+| Colunas das pás | Na frente do chassi | `suporte-pa-direito`, `suporte-pa-esquerdo` |
+| Pá inferior | Articulada; movida por biela | `pa-inferior`; **cortada** após a impressão |
+| Pá superior | Eixo de madeira; movida por biela | `pa-superior`; **cortada e colada** após a impressão |
+
+O material e os parâmetros de impressão usados no robô não foram registrados. As recomendações do projeto estão na [seção 6 das especificações](../ENG4061%20-%20especificacoes%20de%20montagem.md#6-recomendações-de-impressão).
 
 Os vídeos de 10/12 mostram o acabamento das peças com alicate, chave de fenda e lixa A180 para ajustar furos e encaixes.
 
-Os arquivos STL/STEP e o link do Onshape devem ser adicionados em `cad/` ([pendências](PENDENCIAS_ENTREGA.md)).
+O robô só funcionou com adaptações improvisadas sobre essas peças. A [lista de adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real) compara modelo e robô real, item por item.
 
 ## 4.6 Conceito inicial × mecanismo construído
 

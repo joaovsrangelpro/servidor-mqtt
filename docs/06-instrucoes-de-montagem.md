@@ -4,7 +4,9 @@ Anterior: [5. Projeto elétrico](05-projeto-eletrico.md) · [Índice](../README.
 
 Este manual descreve, em ordem, como montar uma reprodução do rover03 com os mesmos componentes. Ele foi escrito a partir do firmware final, do documento de estado do projeto, do relato dos integrantes e das fotografias e vídeos feitos durante a montagem.
 
-> **Situação das evidências.** As etapas elétricas, de firmware e de calibração foram conferidas com o código. As etapas mecânicas seguem as fotografias e os vídeos de 10 e 11/12/2026, mas ainda faltam arquivos STL, dimensões, bitolas e as tensões dos reguladores. Esses pontos estão marcados **[A CONFIRMAR]**. Todas as imagens são do robô real.
+> **Situação das evidências.** As etapas elétricas, de firmware e de calibração foram conferidas com o código. As etapas mecânicas seguem as fotografias e os vídeos de 10 e 11/12/2026, com apoio do modelo 3D ([`cad/`](../cad/README.md)). As tensões dos reguladores não foram medidas. Pontos sem evidência estão marcados **[A CONFIRMAR]**; o grupo não tem mais acesso ao robô para verificá-los. Todas as fotografias são do robô real.
+
+> **O robô real só funcionou com gambiarras e adaptações.** Há cola quente nos servos, fita na câmera e na bateria, pás serradas e coladas, e suportes improvisados para a eletrônica. Esta página descreve o robô **como foi montado**. As [especificações de montagem](../ENG4061%20-%20especificacoes%20de%20montagem.md) descrevem o **modelo**, com parafusos, furos e encaixes, e terminam com a [lista de adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real).
 
 ![Robô montado, com as partes numeradas](assets/photos/rover03-vista-anotada.jpg)
 
@@ -40,7 +42,7 @@ flowchart LR
 
 | Ferramenta | Uso |
 |---|---|
-| Chaves de fenda/Phillips pequenas e jogo de chaves Allen [A CONFIRMAR bitolas] | Fixação de peças e braços dos servos |
+| Chaves de fenda/Phillips pequenas e jogo de chaves Allen para M4, M3 e M2,5 | Fixação de peças e braços dos servos |
 | Multímetro | Continuidade, polaridade e tensões |
 | Alicate de corte e desencapador, ferro de solda (se houver emendas) | Cabos NXT e alimentação |
 | Fita isolante ou termorretrátil, abraçadeiras de nylon | Isolação e organização |
@@ -54,7 +56,7 @@ flowchart LR
 1. Confira as quantidades com a BOM: 1 Raspberry Pi 3B + cartão SD, 1 ESP32 DevKit, 1 placa HW-627 (DRV8833), 2 motores NXT com cabos de 6 vias, 2 servos MG996R com braços (horns) e parafusos, 1 câmera USB, cabos USB, 1 bateria LiPo 3S com conector tipo T, 4 módulos LM2596, chave geral, placa de distribuição e miniprotoboard.
 2. **Identifique a ponte H pelo CI**, não pela aparência da placa: no projeto, a placa inicialmente tida como L298N era uma DRV8833, o que mudou a lógica de PWM e o limite de tensão.
 3. **Prepare os cabos NXT.** O cabo NXT termina em conector RJ12 com trava deslocada. Para ligá-lo à DRV8833 e ao ESP32, use um adaptador ou corte uma extremidade e identifique as seis vias pela cor (branco, preto, vermelho, verde, amarelo, azul). [A CONFIRMAR: qual solução foi usada no robô.] Isole cada via e identifique com etiqueta "E"/"D".
-4. **Prepare as peças impressas** (placas e colunas da torre, mastro da câmera, caixa da bateria, colunas das pás, pá inferior e pá superior) [A CONFIRMAR: arquivos STL e parâmetros]. Remova os suportes de impressão, ajuste os furos e lixe as faces de encaixe (o grupo usou alicate, chave de fenda e lixa A180). Teste os encaixes antes de montar.
+4. **Prepare as peças impressas** (placas e colunas da torre, mastro da câmera, caixa da bateria, colunas das pás, pá inferior e pá superior) a partir dos [STL](../cad/README.md), seguindo as [recomendações de impressão](../ENG4061%20-%20especificacoes%20de%20montagem.md#6-recomendações-de-impressão). Os STL das pás são os originais, sem os cortes feitos depois. Remova os suportes de impressão, ajuste os furos e lixe as faces de encaixe (o grupo usou alicate, chave de fenda e lixa A180). Teste os encaixes antes de montar.
 5. **Grave o cartão SD** com Raspberry Pi OS atual (o Raspbian 8 Jessie do cartão original do laboratório, com Python 3.4, era antigo demais) e faça a instalação descrita em [8. Raspberry Pi](08-raspberry-pi.md). Isso pode ser feito em paralelo com a montagem.
 6. **Grave o firmware** no ESP32 antes de instalá-lo no robô (ver [7.11](07-firmware-esp32.md#711-compilação-e-gravação)).
 
@@ -68,18 +70,18 @@ flowchart LR
 
 **Objetivo.** Montar a base de locomoção diferencial.
 
-**Componentes.** Placa do chassi, 2 motores NXT, 2 rodas LEGO (diâmetro 56,16 mm), rodízio esférico metálico, caixa da bateria, parafusos e espaçadores [A CONFIRMAR: bitolas].
+**Componentes.** Placa do chassi, 2 motores NXT, 2 rodas LEGO (diâmetro 56,16 mm), rodízio esférico metálico, caixa da bateria e parafusos M4 e M3 ([tabela](../ENG4061%20-%20especificacoes%20de%20montagem.md#3-parafusos-por-ligação)).
 
 **Ferramentas.** Chaves, régua ou paquímetro.
 
 **Instruções.**
 
-1. Fixe os dois motores NXT espelhados na **frente** do chassi, com os eixos de saída alinhados. [A CONFIRMAR: furos e fixadores.]
+1. Fixe os dois motores NXT espelhados na **frente** do chassi, com os eixos de saída alinhados. Cada motor fica entre o chassi central e a lateral correspondente, com parafusos M4×10, M4×25 e M4×30 no modelo ([seção 5 das especificações](../ENG4061%20-%20especificacoes%20de%20montagem.md#5-ordem-de-montagem-sugerida)).
 2. Encaixe as rodas LEGO nos cubos de saída laranja dos motores. Não há engrenagem externa.
 3. Fixe o rodízio esférico sob a parte **traseira** da placa, centralizado, com o parafuso passando pela placa. O chassi deve ficar nivelado.
 4. Passe os cabos NXT pelo chassi em direção à futura torre de eletrônica, deixando folga para as rodas girarem livremente.
 5. Apoie a caixa da bateria sobre os motores, na frente do chassi.
-6. **Meça a distância entre os centros das bandas de rodagem das duas rodas** (bitola). O firmware usa `L_RODAS = 0.12 m`, valor **estimado**; registre o valor medido em [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md) e, se diferir, atualize o firmware.
+6. **Meça a distância entre os centros das bandas de rodagem das duas rodas** (bitola). O firmware usa `L_RODAS = 0.12 m`, valor **estimado**, nunca medido no robô original. Se a sua medida diferir, atualize o firmware.
 7. Meça o diâmetro externo das rodas com paquímetro e confira com 56,16 mm (`RAIO_RODA = 0.02808`).
 
 **Verificação mecânica inicial.**
@@ -109,7 +111,7 @@ flowchart LR
 
 1. **Instale as duas colunas** impressas na frente do chassi, uma de cada lado da pá.
 2. **Articule a pá inferior** na base das colunas. Mova-a à mão: ela deve descer até ficar rente ao piso e subir sem raspar.
-3. **Fixe os dois MG996R** na face dianteira da caixa da bateria, com parafusos e reforço de cola quente. O servo da **direita** (Q1) move a pá inferior; o da **esquerda** (Q2) move a superior.
+3. **Fixe os dois MG996R** lado a lado, com os eixos para fora: abas de baixo no Suporte Servo Pá e abas de cima na Travessa Servos. No robô original a travessa **não foi montada**, e os servos foram presos à caixa da bateria com cola quente; a travessa é mais firme. O servo da **direita** (Q1) move a pá inferior; o da **esquerda** (Q2) move a superior.
 4. **Passe o eixo de madeira** pelas colunas e monte nele a pá superior.
 5. **Leve os servos à posição lógica 0° antes de ligar as bielas.** Ligue só o ESP32 (USB do computador) e a fonte dos servos (5–6 V, GND comum), com os sinais em GPIO 18 (Q1) e GPIO 19 (Q2). O firmware comanda 0° nos dois ao iniciar.
 6. **Ligue as bielas** com os servos em 0°:
@@ -145,14 +147,14 @@ flowchart LR
 
 **Objetivo.** Instalar a torre que sustenta o Raspberry Pi, o ESP32, a DRV8833 e a câmera.
 
-**Componentes.** Placas e colunas impressas da torre, mastro da câmera, espaçadores e parafusos [A CONFIRMAR: bitolas], 4 módulos LM2596 e placa de apoio, chave geral, placa de distribuição, miniprotoboard, placa de bornes do ESP32, Raspberry Pi 3B, ESP32 DevKit, placa HW-627, câmera USB e suporte, abraçadeiras.
+**Componentes.** Placas e colunas impressas da torre, mastro da câmera, parafusos M4 e M2,5, 4 módulos LM2596 e placa de apoio, chave geral, placa de distribuição, miniprotoboard, placa de bornes do ESP32, Raspberry Pi 3B, ESP32 DevKit, placa HW-627, câmera USB e suporte, abraçadeiras.
 
 **Ferramentas.** Chaves, abraçadeiras, alicate de corte.
 
 **Instruções.**
 
-1. Fixe o primeiro piso da torre sobre o chassi com espaçadores.
-2. Coloque o **Raspberry Pi**, em sua caixa, no primeiro piso, com as portas USB voltadas para a **esquerda**. Deixe acesso ao micro-USB de alimentação e ao cartão SD.
+1. Parafuse o 1º Andar no chassi central e encaixe o 2º Andar nas seis colunas dele. O "primeiro piso da torre" desta página é o 2º Andar do modelo, e o "piso superior" é o 3º Andar.
+2. Coloque o **Raspberry Pi**, em sua caixa (o modelo prevê parafusá-lo sem caixa, com M2,5), no primeiro piso, com as portas USB voltadas para a **esquerda**. Deixe acesso ao micro-USB de alimentação e ao cartão SD.
 3. Monte o **ESP32** na placa de bornes e fixe-a na extensão **traseira**. Deixe acesso ao conector USB e ao botão **BOOT**. Isole com fita as partes metálicas expostas.
 4. Fixe os **quatro LM2596** em uma placa vertical na lateral **direita**, com os trimpots acessíveis. O grupo usou cola quente. Deixe espaço entre os módulos para dissipar calor.
 5. Instale o piso superior com a **chave geral**, a **distribuição de energia** e a **miniprotoboard** com a HW-627. A chave deve ficar acessível com o robô em uso.
@@ -300,6 +302,6 @@ Com o robô no chão e em área livre: avance e recue devagar, gire nos dois sen
 
 ---
 
-## Fotografias adicionais necessárias para completar este manual
+## Fotografias que faltam neste manual
 
-Faltam: componentes separados e identificados; parte inferior do chassi e fixação dos motores; ligações da DRV8833 de perto; fiação dos encoders; destino de cada regulador. A lista completa está em [assets/photos/README.md](assets/photos/README.md).
+Faltam: componentes separados e identificados; parte inferior do chassi e fixação dos motores; ligações da DRV8833 de perto; fiação dos encoders; destino de cada regulador. O grupo não tem mais acesso ao robô para fazê-las. A lista completa está em [assets/photos/README.md](assets/photos/README.md).
