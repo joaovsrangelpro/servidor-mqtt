@@ -193,7 +193,7 @@ env -u MQTT_PASSWORD .venv-vision/bin/python yolo_gs.py --sem-mqtt \
 open http://127.0.0.1:8095/
 ```
 
-A station precisa estar rodando com `--video` e recebendo a câmera. Os pesos `.pt` **não estão no repositório**; a publicação deles é uma pendência. O modo padrão é `teste`, que nunca publica. Detalhes em [11.6](11-visao-computacional.md#116-integração-experimental-com-a-ground-station).
+A station precisa estar rodando com `--video` e recebendo a câmera. Os pesos estão em [`models/`](../models/README.md). O modo padrão é `teste`, que nunca publica. Detalhes em [11.6](11-visao-computacional.md#116-integração-experimental-com-a-ground-station).
 
 ## 13.13 Verificação final
 

@@ -6,6 +6,9 @@
 __pycache__/
 *.py[cod]
 *.pt
+# Pesos do YOLO entregues com o projeto
+!models/rover03_yolo11s_best.pt
+!models/rover03_yolo11s_ft_lab.pt
 *.onnx
 .pio/
 .build/

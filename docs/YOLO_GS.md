@@ -8,7 +8,7 @@ Estado em 10/12/2026. O `yolo_gs.py` roda no MacBook, separado da station e do R
 |---|---|
 | `yolo_gs.py` | Inferência, associação à AprilTag, decisão e publicação MQTT |
 | `config/yolo_classes.json` | Mapeamento classe do modelo → artefato do contrato e limiares da decisão. Pode ser editado sem mexer no código |
-| `models/rover03_yolo11s_best.pt` | Pesos do YOLO11s treinado em 20/10. Cópia idêntica (SHA-256 `fd01ef89…5889`) de `Deveres de casa/ENG4061_modelo_best.pt`. O `.gitignore` exclui `*.pt` |
+| `models/rover03_yolo11s_best.pt` | Pesos do YOLO11s treinado em 20/10. Cópia idêntica (SHA-256 `fd01ef89…5889`) de `Deveres de casa/ENG4061_modelo_best.pt`. Incluído no repositório em 12/12 |
 | `requirements-yolo-gs.txt` | Versões validadas do ambiente `.venv-vision` (Python 3.11) |
 | `tools/preparar_dataset.py` | Gera uma cópia corrigida do dataset v1, com 30 classes na ordem do modelo. O zip original fica intacto |
 | `tools/validar_yolo.py` | Valida o mesmo pipeline do `yolo_gs.py` em quadros 640×480 do dataset |

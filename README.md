@@ -210,6 +210,7 @@ Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COM
 ├── firmware/
 │   ├── rover03_v3/             Firmware usado no robô
 │   └── esp32/                  Firmware de referência (não usado no robô)
+├── models/                     Modelos YOLO treinados
 ├── raspberry_pi/               Configuração do agente do robô (código indisponível)
 ├── rover/                      Ground station e agente de referência
 ├── scripts/                    Simulação, broker local e testes

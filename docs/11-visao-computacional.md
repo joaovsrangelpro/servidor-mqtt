@@ -95,7 +95,9 @@ Treinamento original (notebook da disciplina, Ultralytics):
 yolo task=detect mode=train model=yolo11s.pt data=<dataset>/data.yaml epochs=100 imgsz=640 patience=20 plots=True
 ```
 
-| Modelo | Arquivo (fora do Git, `*.pt` ignorado) | Origem |
+Estão no repositório os dois modelos usados na documentação: o original e o `ft_lab` ([`models/`](../models/README.md)). Os demais são experimentos intermediários e ficaram fora.
+
+| Modelo | Arquivo | Origem |
 |---|---|---|
 | Original | `models/rover03_yolo11s_best.pt` (19 MB) | YOLO11s treinado em 20/10/2026 (padrão do `yolo_gs.py`) |
 | `ft_auditado` | `models/rover03_yolo11s_ft_auditado.pt` | Ajuste fino com rótulos corrigidos (AdamW 5e-4) |
@@ -183,4 +185,4 @@ set -a; . ./.env; set +a; .venv-vision/bin/python yolo_gs.py --modo oficial --mo
 - Câmera com baixa saturação e estouro de brancos no laboratório; exposição da câmera USB não ajustada (`v4l2-ctl`), o que também afetaria a AprilTag.
 - Teste real pequeno e sem peças coloridas; falsos positivos em cenas fora da arena (painéis com fendas, bolsas, notebooks).
 - Rótulos ausentes (peças ao fundo sem caixa) não foram corrigidos, apenas rótulos errados.
-- Pesos `.pt` fora do Git: a reprodução depende de publicá-los (ex.: GitHub Releases) ou de retreinar com o dataset.
+- O dataset de treino não está no repositório. Os dois modelos principais estão, então é possível usar a detecção, mas não repetir o treinamento.
