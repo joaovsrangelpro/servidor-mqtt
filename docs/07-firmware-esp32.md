@@ -206,7 +206,7 @@ flowchart LR
 
 1. **Contagens por volta:** de 48 (versão 2b, que contava só as bordas do fio A) para **219**, medidas com quadratura completa. O documento de estado alertava que um `main.cpp` em circulação ainda tinha 96; a comparação com a flash confirmou que o binário instalado usa 219.
 2. **Limites dos servos:** 0–90° (pá inferior) e 0–45° (pá superior), posição inicial 0°/0°.
-3. **Sentido do giro:** **não** corrigido no firmware. A ground station inverte as setas ←/→ (botões e teclado). Na versão de 09/12, o modo autônomo do Pi não tinha essa compensação e girava ao contrário; a versão usada na prova não pôde ser conferida ([12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)).
+3. **Sentido do giro:** **não** corrigido no firmware. A ground station inverte as setas ←/→ (botões e teclado). Na versão de 09/12, o modo autônomo do Pi não tinha essa compensação e girava ao contrário; há indícios de que isso foi corrigido no agente no dia da prova, mas o código não pôde ser conferido ([12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)).
 
 **Gravação da variante final.** A variante final foi compilada em 10/12/2026 às 19:39. Não há log de upload nem leitura posterior da flash no material disponível. Os limites de 0–90° e 0–45° foram informados pelos integrantes como os da calibração final. Para comprovar que essa variante está no ESP32, use um dos procedimentos de [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md) (teste de saturação com `q1 180` ou `esptool verify-flash`).
 

@@ -11,12 +11,10 @@ Depende da memória dos integrantes ou de arquivos que eles possam ter.
 | | Pendência | Onde atualizar |
 |---|---|---|
 | [ ] | **Instância da ground station usada na prova**: foi a iniciada com `gs.lab.json` (porta 8081)? | [16.5](16-resultados-da-competicao.md#165-análise-das-falhas-de-vídeo) |
-| [ ] | **Botão "Ativar WHIP"**: foi acionado na prova? Que estado apareceu ao lado? | [16.5](16-resultados-da-competicao.md#165-análise-das-falhas-de-vídeo) |
-| [ ] | **Fase autônoma**: o agente foi alterado no Pi depois de 09/12 (troca automática para manual, sentido do giro)? Qual tag e qual distância inicial? Alguém filmou? | [12.2](12-navegacao-autonoma.md#122-sequência-de-estados), [12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável) |
+| [ ] | **Fase autônoma**: qual tag e qual distância inicial? Alguém filmou? | [12.5](12-navegacao-autonoma.md#125-situação-da-validação) |
 | [ ] | Como os artefatos foram registrados no sistema oficial | [9.8](09-ground-station.md#98-registro-de-artefatos), [14.8](14-manual-de-operacao.md#148-registro-de-artefatos) |
-| [ ] | A região com fita vermelha era a área oficial de descarga? A descarga foi pontuada? | [16.4](16-resultados-da-competicao.md#164-o-que-funcionou) |
+| [ ] | A descarga foi pontuada? | [16.4](16-resultados-da-competicao.md#164-o-que-funcionou) |
 | [ ] | Passos do procedimento na `ARENA-5G`, e se `gs/video` foi publicado com retenção | [14.10](14-manual-de-operacao.md#1410-procedimento-usado-na-competição-arena-5g) |
-| [ ] | Cópia do `robo_agente.py` ou do cartão SD com algum integrante ou no laboratório. **Não versionar o `rover.env`** | [`raspberry_pi/`](../raspberry_pi/README.md) |
 | [ ] | Motivos da redução de 3 para 2 graus de liberdade, dos cortes nas pás e da não utilização da Travessa Servos | [4.4.5](04-projeto-mecanico.md#445-evolução-das-pás), [4.6](04-projeto-mecanico.md#46-conceito-inicial--mecanismo-construído), [adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real) |
 | [ ] | Material de impressão (PLA, PETG…) e link do Onshape ou STEP | [4.5](04-projeto-mecanico.md#45-peças-impressas-em-3d-e-fixação), [`cad/`](../cad/README.md) |
 | [ ] | **Autorização de imagem** de quem aparece nos vídeos, antes de publicá-los. As fotos do repositório não mostram rostos | [19](19-galeria.md) |
@@ -31,7 +29,9 @@ Exigiria o robô montado ou o Raspberry Pi. Os documentos tratam estes itens com
 
 | Informação | O que se sabe | Onde |
 |---|---|---|
-| Código do agente (`robo_agente.py`), unidade systemd, `calibracao.npz` e logs da prova | Descrição de 09/12/2026 | [8](08-raspberry-pi.md), [12](12-navegacao-autonoma.md) |
+| Código do agente (`robo_agente.py`), unidade systemd, `calibracao.npz` e logs da prova | Descrição de 09/12/2026. O grupo não tem cópia | [8](08-raspberry-pi.md), [12](12-navegacao-autonoma.md) |
+| Alterações feitas no agente por SSH, depois de 09/12 | Existiram, mas o conteúdo não é lembrado. Indícios: giro em modo autônomo e troca automática para manual | [12.2](12-navegacao-autonoma.md#122-sequência-de-estados), [12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável) |
+| Estado exibido ao acionar **Ativar WHIP** | Um clique, sem efeito aparente | [16.5](16-resultados-da-competicao.md#165-análise-das-falhas-de-vídeo) |
 | Valores dos presets e tópico das pás tratado pelo agente | Em 09/12, todos os presets em 90°/90° | [8.6](08-raspberry-pi.md#86-mqtt-tópicos-assinados), [4.4.6](04-projeto-mecanico.md#446-presets) |
 | Versão do Raspberry Pi OS e modelo do cartão | Sistema atual, em cartão novo | [8.1](08-raspberry-pi.md#81-hardware-e-sistema-operacional) |
 | Tensão e destino de cada LM2596 | Não medidos. Só uma suposição de memória | [5.7.2](05-projeto-eletrico.md#572-configuração-embarcada-usada-na-competição) |
@@ -47,6 +47,7 @@ Exigiria o robô montado ou o Raspberry Pi. Os documentos tratam estes itens com
 - [x] Nomes dos integrantes ([README](../README.md#integrantes)).
 - [x] Modelos 3D em STL, parafusos e recomendações de impressão ([`cad/`](../cad/README.md), [especificações](../ENG4061%20-%20especificacoes%20de%20montagem.md)).
 - [x] Uso da autonomia na prova: até o primeiro alvo ([16.3](16-resultados-da-competicao.md#163-estratégia)).
+- [x] A região com fita vermelha era a área de descarga ([16.4](16-resultados-da-competicao.md#164-o-que-funcionou)).
 
 ## D. Segurança
 

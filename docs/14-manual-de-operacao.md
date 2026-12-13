@@ -138,7 +138,7 @@ mosquitto_pub -h "$MQTT_HOST" -p "$MQTT_PORT" -u rover03 -P "$MQTT_PASSWORD" \
 
 Alternativa: definir `GS_HOST` no `rover.env` do Pi e reiniciar o serviço. Esse valor tem prioridade sobre o tópico.
 
-Para enviar o vídeo ao painel oficial, clique em **Ativar WHIP** com o POV funcionando e espere **WebRTC conectado**. Confirme a imagem em `http://192.168.50.3:8080/arena.html?path=rover/rover03`. **A retransmissão não funcionou na competição.**
+Para enviar o vídeo ao painel oficial, clique em **Ativar WHIP** com o POV funcionando e espere **WebRTC conectado**. Confirme a imagem em `http://192.168.50.3:8080/arena.html?path=rover/rover03`. **A retransmissão não funcionou na competição.** Depois do clique, leia o estado ao lado do botão: ele indica onde a conexão parou ([18](18-solucao-de-problemas.md)).
 
 ## 14.10 Procedimento usado na competição (ARENA-5G)
 

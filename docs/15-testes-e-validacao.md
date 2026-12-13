@@ -108,6 +108,7 @@ Esses testes cobrem a ground station, o `yolo_gs.py` e o software de referência
 | 10/12, 19:18 | YOLO com peças físicas | 15 fps, 33 a 36 ms |
 | 11/12, 10:00 | Movimento 1 | Rodas suspensas |
 | 11/12, 10:19 | Movimento 2 | Pás, com fonte de bancada |
+| 11/12, 10:22 | Modo autônomo | Não seguia a tag. Corrigido depois, no Pi, sem registro da mudança |
 | 11/12, 10:30 | Modo autônomo 1 | Robô suspenso |
 | 11/12, 11:07 e 11:08 | Movimento e pás após a montagem | Sobre a bancada, com fonte |
 | 11/12, 11:48 | Robô no chão, com bateria | Controlado pela ground station |

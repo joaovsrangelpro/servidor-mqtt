@@ -8,7 +8,7 @@ Nada nesta página foi implementado. São propostas baseadas nos problemas obser
 
 | Área | Limitação |
 |---|---|
-| Autonomia | Uma única aproximação bem-sucedida no chão, por relato. Compensação do giro invertido não conferida. Sem missão completa |
+| Autonomia | Uma única aproximação bem-sucedida no chão, por relato. Correção do giro provável, mas sem registro. Sem missão completa |
 | YOLO | Não integrado à operação manual; pouco testado com peças reais |
 | Vídeo | Sem publicação comprovada no servidor oficial |
 | Energia | Bateria sem medição, tensões e destinos dos reguladores não registrados, chicote com cores invertidas, fusível não identificado |

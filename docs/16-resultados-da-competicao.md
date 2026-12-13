@@ -10,7 +10,7 @@ A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirma
 |---|---|
 | Participação | O rover03 operou na arena: modo autônomo até o primeiro alvo e manual no restante |
 | Coleta | **Uma peça da categoria `exotico`** |
-| Transporte e soltura | Registrados em vídeo |
+| Transporte e descarga | Peça solta na área de descarga, registrado em vídeo |
 | MQTT com o servidor oficial | Funcionou: estados atualizados e artefatos registrados |
 | Câmera do robô na ground station | Funcionou |
 | Câmera do robô no painel oficial | **Não funcionou** |
@@ -28,7 +28,7 @@ A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirma
 |---|---|
 | Robô | Montagem descrita em [4](04-projeto-mecanico.md), com bateria LiPo 3S |
 | Firmware | V3 com limites de 90° e 45° (gravação a confirmar, ver [7.10](07-firmware-esp32.md#710-versões-do-firmware)) |
-| Agente | `robo_agente.py`: `AUTONOMO` até o primeiro alvo, depois `MANUAL`. Versão exata não disponível |
+| Agente | `robo_agente.py`: `AUTONOMO` até o primeiro alvo, depois `MANUAL`. Alterado por SSH antes da prova; versão exata não disponível |
 | Ground station | Este repositório, em um MacBook, com `--video` |
 | Rede | `ARENA-5G`, operando em 2437 MHz |
 | Servidor | `192.168.50.3`, MQTT na porta 1883 |
@@ -48,11 +48,11 @@ O grupo usou a **autonomia para chegar ao primeiro alvo**, com troca automática
 
 **Aproximação autônoma do primeiro alvo.** Segundo os integrantes, o robô chegou ao primeiro alvo em modo autônomo e passou sozinho para o modo manual. Foi a primeira aproximação autônoma no chão de que se tem registro, e é um relato: os vídeos disponíveis começam com a peça já presa. Os limites dessa evidência estão em [12.5](12-navegacao-autonoma.md#125-situação-da-validação) e [12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável).
 
-**Coleta, transporte e soltura.** Os vídeos das 14:53 e 14:54 mostram a peça vermelha presa entre as pás, o deslocamento até uma região delimitada por fita vermelha, a abertura das pás e o recuo, com a peça no piso.
+**Coleta, transporte e soltura.** Os vídeos das 14:53 e 14:54 mostram a peça vermelha presa entre as pás, o deslocamento até a área de descarga, delimitada por fita vermelha, a abertura das pás e o recuo, com a peça no piso.
 
 ![Sequência da peça na arena](assets/photos/competicao-sequencia.jpg)
 
-Não está confirmado se essa região era a área oficial de descarga nem se a descarga foi pontuada [A CONFIRMAR].
+Os integrantes confirmam que a região marcada com fita era a área de descarga. A pontuação atribuída não foi informada.
 
 **Comunicação MQTT.** O robô e a ground station se conectaram ao broker oficial. Os estados foram atualizados e os artefatos coletados puderam ser registrados no sistema da competição.
 
@@ -94,7 +94,7 @@ flowchart LR
 
 | Hipótese | A favor | Contra |
 |---|---|---|
-| Botão **Ativar WHIP** não acionado | Nos vídeos das 11:48 e 13:31, a retransmissão aparece como "Desativada" | São anteriores à prova |
+| Botão **Ativar WHIP** não acionado | Nos vídeos das 11:48 e 13:31, a retransmissão aparece como "Desativada" | **Pouco provável**: um integrante se lembra de ter clicado uma vez, sem efeito aparente. O estado exibido não foi anotado |
 | Mídia UDP 8189 bloqueada (firewall do notebook ou isolamento entre clientes do Wi-Fi) | A sinalização pode funcionar e a mídia falhar. É um problema comum em WebRTC | Sem teste registrado |
 | Servidor anunciando um IP inacessível | Mesmo sintoma | Sem acesso à configuração do servidor |
 | Instabilidade do Wi-Fi | Relatada pelo grupo | O MQTT e o vídeo local funcionaram |

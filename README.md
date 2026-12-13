@@ -105,7 +105,7 @@ Detalhes em [9. Ground station](docs/09-ground-station.md).
 
 | Resultado | Situação |
 |---|---|
-| Coleta e transporte de uma peça `exotico` | ✅ |
+| Coleta de uma peça `exotico` e descarga na área de descarga | ✅ |
 | MQTT com o servidor oficial; estados e artefatos registrados | ✅ |
 | Vídeo do robô na ground station | ✅ |
 | Vídeo do robô no painel oficial | ❌ Causa não comprovada |
@@ -122,7 +122,7 @@ Análise completa em [16. Resultados da competição](docs/16-resultados-da-comp
 
 - O **código do agente do Raspberry Pi não está neste repositório** e o grupo não tem mais acesso ao robô. A documentação descreve o agente, mas o robô não pode ser reproduzido por completo.
 - As **tensões dos reguladores não foram medidas** e o destino de cada um não foi registrado.
-- O firmware gira o robô ao contrário do comando. O painel compensa isso na teleoperação. No modo autônomo não há compensação documentada ([12.6](docs/12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)).
+- O firmware gira o robô ao contrário do comando. O painel compensa isso na teleoperação. No modo autônomo, a correção provavelmente foi feita no Raspberry Pi no dia da prova, sem registro ([12.6](docs/12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)).
 - A tensão da bateria mostrada no painel não é real.
 - O chicote da bateria tem **as cores invertidas**. Leia [5.7.3](docs/05-projeto-eletrico.md#573-polaridade-do-conector-da-bateria) antes de ligar.
 - A montagem real usa **adaptações improvisadas** (cola quente, fita, pás serradas e coladas) e difere do modelo 3D. Veja a [lista de adaptações](ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real).

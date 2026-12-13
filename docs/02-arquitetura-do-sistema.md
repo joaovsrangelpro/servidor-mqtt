@@ -106,7 +106,7 @@ sequenceDiagram
     Note over E: sem linha válida por 200 ms → motores parados (watchdog)
 ```
 
-**Compensação do giro.** No firmware V3 os conjuntos motor+encoder "esquerdo" e "direito" estão fisicamente trocados; o robô anda para frente corretamente, mas gira ao contrário do `angular` recebido. Na prova, a correção foi feita no painel: o botão e a tecla "←" enviam `angular` negativo e "→" envia `angular` positivo ([`rover/ui/index.html`](../rover/ui/index.html), mapa `keyboardDirections` em [`rover/ui/app.js`](../rover/ui/app.js)). O modo autônomo **não** era compensado na versão documentada do agente (09/12). Ver [7.10](07-firmware-esp32.md#710-versões-do-firmware).
+**Compensação do giro.** No firmware V3 os conjuntos motor+encoder "esquerdo" e "direito" estão fisicamente trocados; o robô anda para frente corretamente, mas gira ao contrário do `angular` recebido. Na prova, a correção foi feita no painel: o botão e a tecla "←" enviam `angular` negativo e "→" envia `angular` positivo ([`rover/ui/index.html`](../rover/ui/index.html), mapa `keyboardDirections` em [`rover/ui/app.js`](../rover/ui/app.js)). O modo autônomo **não** era compensado na versão documentada do agente (09/12); há indícios de que foi corrigido no Pi no dia da prova ([12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)). Ver [7.10](07-firmware-esp32.md#710-versões-do-firmware).
 
 ## 2.4 Fluxo dos comandos dos servomotores
 

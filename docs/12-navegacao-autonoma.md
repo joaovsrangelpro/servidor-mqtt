@@ -27,7 +27,7 @@ O diagrama de estados está em [2. Arquitetura do sistema](02-arquitetura-do-sis
 4. **`COLETA`**: começa quando o operador passa para `MANUAL`. A coleta é teleoperada.
 5. De volta a `AUTONOMO`, a tag passa a `COLETADA`. Com `DESCARGA_TAG`, o estado é `NAVEGACAO` até a tag de descarga, onde o robô para em `IDLE`. Sem ela, o robô retorna a `BUSCA`.
 
-**Diferença na prova.** Na versão de 09/12, o robô esperava em `ARTEFATO_ENCONTRADO`, ainda em `AUTONOMO`, até o operador trocar o modo. Os integrantes relatam que, na prova, a passagem para `MANUAL` foi automática. Isso indica que o agente foi alterado depois de 09/12. O critério exato da troca não está documentado.
+**Diferença na prova.** Na versão de 09/12, o robô esperava em `ARTEFATO_ENCONTRADO`, ainda em `AUTONOMO`, até o operador trocar o modo. Os integrantes relatam que, na prova, a passagem para `MANUAL` foi automática. O agente foi, portanto, alterado depois de 09/12. Um integrante confirma ter feito alterações no Pi por SSH, mas não se lembra de quais. O critério exato da troca não está documentado.
 
 A marcação `COLETADA` decorre da troca de modo. Nenhum sensor confirma que a peça está nas pás.
 
@@ -84,6 +84,7 @@ O robô nunca anda de ré nessa lei de controle: se passar do ponto por mais de 
 |---|---|---|
 | Detecção da tag, distância e ângulo no Pi | Teste em bancada; distância conferida com trena | Validado em bancada |
 | Seguidor (`segue_tag.py`) com o ESP32 | Testado com as rodas no ar | Parcialmente validado |
+| Primeira tentativa de seguir a tag no dia da prova | Registro das 10:22 de 11/12: o modo autônomo não seguia a tag | Falhou; corrigido depois |
 | Modo autônomo com ground station, câmera e tag | Vídeo "Teste Modo Autônomo 1" (11/12, 10:30): robô no suporte, câmera na mão, tag sobre a mesa | Parcialmente validado |
 | Sequência de estados do agente por MQTT | Broker local, ESP32 falso e robô simulado | Parcialmente validado |
 | Aproximação no chão até o alvo | Relato dos integrantes: funcionou uma vez, na prova. Sem vídeo, log ou medida da distância final | Parcialmente validado |
@@ -104,8 +105,15 @@ Uma aproximação bem-sucedida mostra que o conceito funciona, mas não mede a r
 3. Medir a distância entre rodas, hoje estimada em 0,12 m. Ela afeta diretamente a velocidade de giro.
 4. **Esclarecer e corrigir o sentido de giro.** Com o firmware V3, o robô gira ao contrário do `w` recebido. A ground station compensa isso só na teleoperação ([9.5](09-ground-station.md#95-teleoperação)); o agente, na versão de 09/12, mandava `w` direto ao ESP32, sem compensação. Pela lei de controle acima, um giro invertido afasta a tag do centro em vez de alinhá-la. O teste com as rodas no ar não revela esse problema.
 
-   O sucesso na prova não tem explicação comprovada diante disso. Duas hipóteses: o agente foi corrigido no Pi depois de 09/12, ou o alvo já estava quase à frente, dentro do limiar de 14°, e exigiu pouca correção de rumo. Sem o código e sem registro da fase autônoma, não é possível decidir entre elas.
+   **Explicação mais provável para o sucesso na prova: o sinal de `w` foi corrigido no agente, por SSH, no próprio dia.** Os indícios:
+
+   - às 10:22 de 11/12, o grupo registrou que o modo autônomo **não estava seguindo a tag**;
+   - o diagnóstico daquele momento foi o giro invertido, com a sugestão de trocar o sinal de `w` só no modo autônomo, dentro do `robo_agente.py`;
+   - um integrante confirma ter alterado o Pi por SSH;
+   - as setas do painel continuaram corretas com a compensação ligada. Se a correção tivesse sido no firmware, elas teriam ficado invertidas.
+
+   Nada disso comprova a mudança, porque o código não está disponível. Também é possível que o alvo já estivesse quase à frente, dentro do limiar de 14°, e exigisse pouca correção de rumo. **Ao reescrever o agente para este firmware, inverta o sinal de `w` no modo autônomo** e confira com as rodas no ar.
 5. Repetir a aproximação a várias distâncias e ângulos, registrando vídeo e log.
-6. Confirmar como a área de descarga é marcada e definir `DESCARGA_TAG`.
+6. Definir `DESCARGA_TAG`, se a área de descarga tiver uma tag. Na prova, a área era delimitada por fita vermelha.
 
 Prioridades e justificativas estão em [17. Limitações e trabalhos futuros](17-limitacoes-e-trabalhos-futuros.md).
