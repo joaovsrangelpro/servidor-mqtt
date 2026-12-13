@@ -90,4 +90,4 @@ Fotografias de 11/12/2026, após a prova.
 
 ![Sequência na competição](assets/photos/competicao-sequencia.jpg)
 
-Os vídeos completos estão com os integrantes. A publicação deles depende de autorização das pessoas que aparecem ([pendências](PENDENCIAS_ENTREGA.md)).
+O grupo publicou um [vídeo de apresentação do projeto](https://youtu.be/nCnAPGk_e5o) no YouTube. As gravações originais estão com os integrantes.

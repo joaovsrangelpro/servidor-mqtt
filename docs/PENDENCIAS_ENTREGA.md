@@ -17,7 +17,6 @@ Depende da memória dos integrantes ou de arquivos que eles possam ter.
 | [ ] | Passos do procedimento na `ARENA-5G`, e se `gs/video` foi publicado com retenção | [14.10](14-manual-de-operacao.md#1410-procedimento-usado-na-competição-arena-5g) |
 | [ ] | Motivos da redução de 3 para 2 graus de liberdade, dos cortes nas pás e da não utilização da Travessa Servos | [4.4.5](04-projeto-mecanico.md#445-evolução-das-pás), [4.6](04-projeto-mecanico.md#46-conceito-inicial--mecanismo-construído), [adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real) |
 | [ ] | Material de impressão (PLA, PETG…) e link do Onshape ou STEP | [4.5](04-projeto-mecanico.md#45-peças-impressas-em-3d-e-fixação), [`cad/`](../cad/README.md) |
-| [ ] | **Autorização de imagem** de quem aparece nos vídeos, antes de publicá-los. As fotos do repositório não mostram rostos | [19](19-galeria.md) |
 | [ ] | Licença do repositório. O Ultralytics usa AGPL-3.0 | [3.9](03-lista-de-componentes.md#39-licenças-de-terceiros) |
 | [ ] | Decidir se o **dataset do YOLO** será publicado. Ele aparece como "Private" no Roboflow, e há pessoas ao fundo em parte das 606 fotos | [11.4](11-visao-computacional.md#114-treinamento-e-modelos) |
 | [ ] | Guarda do backup da flash do ESP32. **Verificar se contém credenciais antes de publicar** | [7.11](07-firmware-esp32.md#711-compilação-e-gravação) |
@@ -46,6 +45,7 @@ Exigiria o robô montado ou o Raspberry Pi. Os documentos tratam estes itens com
 
 - [x] Nomes dos integrantes ([README](../README.md#integrantes)).
 - [x] Modelos 3D em STL, parafusos e recomendações de impressão ([`cad/`](../cad/README.md), [especificações](../ENG4061%20-%20especificacoes%20de%20montagem.md)).
+- [x] Vídeo de apresentação publicado pelo grupo ([YouTube](https://youtu.be/nCnAPGk_e5o)).
 - [x] Modelos treinados do YOLO ([`models/`](../models/README.md)).
 - [x] Uso da autonomia na prova: até o primeiro alvo ([16.3](16-resultados-da-competicao.md#163-estratégia)).
 - [x] A região com fita vermelha era a área de descarga ([16.4](16-resultados-da-competicao.md#164-o-que-funcionou)).

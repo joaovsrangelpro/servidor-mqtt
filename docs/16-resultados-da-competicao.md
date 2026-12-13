@@ -4,6 +4,8 @@ Anterior: [15. Testes e validação](15-testes-e-validacao.md) · [Índice](../R
 
 A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirmado, o que tem indício forte e o que é hipótese. A pontuação, a classificação e o número total de artefatos não constam do material disponível e não são informados.
 
+O projeto também é apresentado em [vídeo](https://youtu.be/nCnAPGk_e5o).
+
 ## 16.1 Resumo
 
 | Item | Resultado |

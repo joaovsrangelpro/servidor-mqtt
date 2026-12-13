@@ -2,11 +2,19 @@
 
 **ENG4061 – Projeto de Robótica · PUC-Rio · 2026.2**
 
+[▶ Vídeo](https://youtu.be/nCnAPGk_e5o) · [Montagem](docs/06-instrucoes-de-montagem.md) · [Modelos 3D](cad/README.md) · [Resultados](docs/16-resultados-da-competicao.md) · [Galeria](docs/19-galeria.md) · [Toda a documentação](#documentação-detalhada)
+
 ![rover03 na configuração final](docs/assets/photos/rover03-vista-geral.jpg)
 
 *Robô após a competição, 11/12/2026. [Ver a galeria completa](docs/19-galeria.md).*
 
 O rover03 é um robô móvel com duas pás articuladas para coletar objetos. Ele usa um ESP32 para controlar motores e servos, um Raspberry Pi 3B para comunicação e vídeo, e uma ground station no navegador. Na competição de 11/12/2026, chegou ao primeiro alvo em modo autônomo, passou para o controle manual e **coletou uma peça da categoria `exotico`**.
+
+## Vídeo de apresentação
+
+[![Assista à apresentação do rover03 no YouTube](https://i.ytimg.com/vi/nCnAPGk_e5o/hqdefault.jpg)](https://youtu.be/nCnAPGk_e5o)
+
+[Assistir no YouTube](https://youtu.be/nCnAPGk_e5o)
 
 ## Integrantes
 
