@@ -111,7 +111,7 @@ Os botões de preset (**Inicial**, **Preparar**, **Coletar**, **Transportar**, *
 
 A ground station **não publica detecções**. Na prova, os integrantes conseguiram registrar artefatos no sistema oficial, mas o procedimento usado não foi documentado [A CONFIRMAR]. O que o contrato prevê:
 
-- `detection` deve ser publicada pela equipe, uma vez por artefato. No projeto, isso era função do `yolo_gs.py`, que depende do modo autônomo e não foi usado.
+- `detection` deve ser publicada pela equipe, uma vez por artefato. No projeto, isso era função do `yolo_gs.py`, que depende do modo autônomo e não foi usado na prova.
 - `state` e `mission` são publicados pelo agente do robô.
 
 Não publique uma `detection` com identificação digitada pelo operador como se fosse do YOLO. Antes da prova, combine com o juiz o procedimento aceito para operação manual.
@@ -160,8 +160,13 @@ nmcli -f ACTIVE,SSID,FREQ,SIGNAL device wifi list
 | 7 | Notebook | Iniciar a station e abrir o painel |
 | 8 | Painel | Conferir "Rover online", `MANUAL` e o POV |
 | 9 | Painel | Testar setas, pás e **Parada de emergência** |
+| 10 | Painel | Acionar **Autônomo** para a aproximação do primeiro alvo |
+| 11 | Painel | Na chegada, o robô passou sozinho para `MANUAL`. Conferir o modo e seguir a coleta pelo painel |
+| 12 | Painel | Continuar em `MANUAL` até o fim da prova |
 
-Os passos 1, 4, 5 e 7 aparecem no histórico de comandos do notebook. Os demais foram reconstruídos da documentação e do funcionamento observado, e devem ser confirmados pelos integrantes.
+Os passos 1, 4, 5 e 7 aparecem no histórico de comandos do notebook. Os passos 10 a 12 vêm do relato dos integrantes. Os demais foram reconstruídos da documentação e do funcionamento observado, e devem ser confirmados pelos integrantes.
+
+Durante a aproximação, mantenha uma pessoa perto do robô: ele não desvia de obstáculos. O botão **Manual** fica desabilitado nessa fase; para interromper, use a **Parada de emergência**. Se o robô não passar sozinho para `MANUAL` ao chegar, clique em **Manual**.
 
 No passo 7, as últimas inicializações registradas foram:
 

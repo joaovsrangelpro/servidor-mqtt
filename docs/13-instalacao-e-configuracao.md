@@ -160,7 +160,7 @@ A compilação foi repetida em 12/12/2026, sem gravação: sem erros, RAM 7,1% e
 
 A instalação, o `rover.env`, o serviço systemd e os logs estão em [8.3](08-raspberry-pi.md#83-instalação), [8.4](08-raspberry-pi.md#84-configuração-roverroverenv) e [8.13](08-raspberry-pi.md#813-serviço-systemd-inicialização-e-logs).
 
-> **Dependência ainda não resolvida.** O `robo_agente.py`, o `instalar_pi.sh` e a unidade systemd estão só no Raspberry Pi. Enquanto não forem copiados para `raspberry_pi/`, **não é possível reproduzir o robô só com este repositório**. Veja [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md).
+> **Código indisponível.** O `robo_agente.py`, o `instalar_pi.sh` e a unidade systemd ficaram só no Raspberry Pi, ao qual o grupo não tem mais acesso. **Não é possível reproduzir o robô só com este repositório**: seria preciso reescrever o agente a partir da descrição em [8](08-raspberry-pi.md), [10](10-comunicacao-mqtt.md) e [12](12-navegacao-autonoma.md). Veja [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md).
 
 ## 13.11 Vídeo
 

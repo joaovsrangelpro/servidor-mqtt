@@ -51,7 +51,9 @@ Imagens do rover03 usadas na documentação. A página para visualização é a 
 
 Os três vídeos "Planejamento" foram gravados às 15:17–15:20 de 11/12, **depois da prova**. Por isso não foram usados como registro do planejamento original.
 
-## Fotografias que ainda faltam
+## Fotografias que faltam
+
+O grupo não tem mais acesso ao robô. Estas fotos só poderão ser incluídas se algum integrante já as tiver:
 
 | Nome sugerido | Conteúdo |
 |---|---|

@@ -2,7 +2,7 @@
 
 Anterior: [7. Firmware ESP32](07-firmware-esp32.md) · [Índice](../README.md#documentação-detalhada) · Próximo: [9. Ground station](09-ground-station.md)
 
-> **Fonte e limite desta página.** O agente embarcado é o `robo_agente.py`, que roda no Raspberry Pi como serviço `rover-agente`. **O código não está neste repositório**: existe apenas no Pi (`~/rover/`). Esta página foi escrita a partir do documento de estado do projeto (`ROVER03_ESTADO_DO_PROJETO.md`, 09/12/2026), que descreve o agente em detalhe. Alterações feitas no Pi entre 09/12 e a competição podem não estar refletidas aqui. A cópia do código para [`raspberry_pi/`](../raspberry_pi/) é a primeira pendência de [PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md).
+> **Fonte e limite desta página.** O agente embarcado é o `robo_agente.py`, que roda no Raspberry Pi como serviço `rover-agente`. **O código não está neste repositório**: existe apenas no Pi (`~/rover/`). Esta página foi escrita a partir do documento de estado do projeto (`ROVER03_ESTADO_DO_PROJETO.md`, 09/12/2026), que descreve o agente em detalhe. O grupo **não tem mais acesso ao robô**, e nenhuma cópia do código foi encontrada no notebook; por isso ele não pôde ser incluído nem conferido. Alterações feitas no Pi entre 09/12 e a competição não estão refletidas aqui. Há indício de pelo menos uma: a passagem automática para `MANUAL` ao chegar ao alvo ([12.2](12-navegacao-autonoma.md#122-sequência-de-estados)).
 >
 > O agente de referência deste repositório (`python -m rover agent`, documentado em [docs/legado](legado/README.md)) **não roda no robô**.
 
@@ -101,7 +101,7 @@ O agente assina `rover/rover03/cmd/#`, `rover/rover03/gs/video` e `arena/state`.
 | `cmd/target` | `{"tag":N}` ou `{"tag":null}` | Extensão da equipe: restringe a autonomia a uma tag |
 | `gs/video` | `{"host":"IP","port":5000}` (retido) | Destino do vídeo |
 
-> **Ponto a confirmar.** A ground station publica as juntas e os presets nos tópicos `cmd/arm_joint` e `cmd/arm_preset` (extensões dentro de `rover/rover03/`), não em `cmd/arm`. O documento de 09/12 descreve o formato `{"joint","angle"}` como "o formato da station", e as pás foram comandadas pelo painel na prova; portanto o agente instalado trata esses comandos. O tópico exato tratado e os valores dos presets devem ser conferidos no `robo_agente.py`.
+> **Ponto a confirmar.** A ground station publica as juntas e os presets nos tópicos `cmd/arm_joint` e `cmd/arm_preset` (extensões dentro de `rover/rover03/`), não em `cmd/arm`. O documento de 09/12 descreve o formato `{"joint","angle"}` como "o formato da station", e as pás foram comandadas pelo painel na prova; portanto o agente instalado trata esses comandos. O tópico exato tratado e os valores dos presets só poderiam ser conferidos no `robo_agente.py`, que está indisponível.
 
 ## 8.7 MQTT: tópicos publicados
 
@@ -139,8 +139,8 @@ Detalhes em [11. Visão computacional](11-visao-computacional.md).
 
 ## 8.10 Modos, estados e controle manual
 
-- **MANUAL** (usado na prova): `cmd/vel` define `v` e `w`; homem-morto de **0,4 s** (o contrato exige no máximo 0,5 s). Estado publicado: `NAVEGACAO` em movimento e `IDLE` parado; `COLETA` se o operador entrou em MANUAL a partir de `ARTEFATO_ENCONTRADO`; `IDLE` na fase de descarga.
-- **AUTONOMO** (experimental): busca e aproximação por AprilTag; ver [12. Navegação autônoma](12-navegacao-autonoma.md).
+- **MANUAL** (usado na prova depois do primeiro alvo): `cmd/vel` define `v` e `w`; homem-morto de **0,4 s** (o contrato exige no máximo 0,5 s). Estado publicado: `NAVEGACAO` em movimento e `IDLE` parado; `COLETA` se o operador entrou em MANUAL a partir de `ARTEFATO_ENCONTRADO`; `IDLE` na fase de descarga.
+- **AUTONOMO** (experimental; usado na prova até o primeiro alvo, por relato): busca e aproximação por AprilTag; ver [12. Navegação autônoma](12-navegacao-autonoma.md).
 
 Máquina de estados em [2.8](02-arquitetura-do-sistema.md#28-máquina-de-estados-do-rover).
 
@@ -174,7 +174,7 @@ Conferido com ffprobe: H.264 Constrained Baseline, 640×480, sem B-frames, keyfr
 
 ## 8.13 Serviço systemd, inicialização e logs
 
-O `instalar_pi.sh` gera `/etc/systemd/system/rover-agente.service` com `User=` o usuário do Pi, `SupplementaryGroups=dialout video`, `EnvironmentFile=~/rover/rover.env` e `Restart=always`, e habilita o serviço no boot. O conteúdo exato da unidade deve ser copiado do Pi (pendência).
+O `instalar_pi.sh` gera `/etc/systemd/system/rover-agente.service` com `User=` o usuário do Pi, `SupplementaryGroups=dialout video`, `EnvironmentFile=~/rover/rover.env` e `Restart=always`, e habilita o serviço no boot. O conteúdo exato da unidade não está disponível.
 
 ```bash
 systemctl status rover-agente

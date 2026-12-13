@@ -70,7 +70,7 @@ flowchart LR
 | Nó | Responsabilidade | Código |
 |---|---|---|
 | ESP32 | PWM dos motores, leitura dos encoders, PI de velocidade por roda, servos, watchdog de 200 ms, telemetria a 20 Hz | [`firmware/rover03_v3/src/main.cpp`](../firmware/rover03_v3/src/main.cpp) |
-| Raspberry Pi | Cliente MQTT, conversão de comandos em `v`, `w`, `q1`, `q2`, homem-morto, máquina de estados do contrato, AprilTag, captura e codificação do vídeo | `~/rover/robo_agente.py` no Pi (cópia pendente) |
+| Raspberry Pi | Cliente MQTT, conversão de comandos em `v`, `w`, `q1`, `q2`, homem-morto, máquina de estados do contrato, AprilTag, captura e codificação do vídeo | `~/rover/robo_agente.py` no Pi (código indisponível, ver [raspberry_pi](../raspberry_pi/README.md)) |
 | Ground station | Painel de teleoperação, validação dos payloads do contrato, recepção do vídeo, retransmissão WHIP, exibição da arena | [`rover/station.py`](../rover/station.py), [`rover/ui/`](../rover/ui/), [`rover/video.py`](../rover/video.py) |
 | `yolo_gs.py` | Inferência YOLO sobre o RTSP local e publicação única de `detection` | [`yolo_gs.py`](../yolo_gs.py) |
 | Servidor da organização | Broker, painel dos juízes, WHIP/WHEP, câmera da arena | Fora do repositório |
@@ -106,7 +106,7 @@ sequenceDiagram
     Note over E: sem linha válida por 200 ms → motores parados (watchdog)
 ```
 
-**Compensação do giro.** No firmware V3 os conjuntos motor+encoder "esquerdo" e "direito" estão fisicamente trocados; o robô anda para frente corretamente, mas gira ao contrário do `angular` recebido. Na prova, a correção foi feita no painel: o botão e a tecla "←" enviam `angular` negativo e "→" envia `angular` positivo ([`rover/ui/index.html`](../rover/ui/index.html), mapa `keyboardDirections` em [`rover/ui/app.js`](../rover/ui/app.js)). O modo autônomo **não** é compensado. Ver [7.10](07-firmware-esp32.md#710-versões-do-firmware).
+**Compensação do giro.** No firmware V3 os conjuntos motor+encoder "esquerdo" e "direito" estão fisicamente trocados; o robô anda para frente corretamente, mas gira ao contrário do `angular` recebido. Na prova, a correção foi feita no painel: o botão e a tecla "←" enviam `angular` negativo e "→" envia `angular` positivo ([`rover/ui/index.html`](../rover/ui/index.html), mapa `keyboardDirections` em [`rover/ui/app.js`](../rover/ui/app.js)). O modo autônomo **não** era compensado na versão documentada do agente (09/12). Ver [7.10](07-firmware-esp32.md#710-versões-do-firmware).
 
 ## 2.4 Fluxo dos comandos dos servomotores
 
@@ -195,16 +195,18 @@ stateDiagram-v2
     BUSCA --> IDLE: cmd/stop ou perda do broker
     BUSCA_ARTEFATO --> IDLE: cmd/stop ou perda do broker
     note right of NAVEGACAO
-        Estados usados na prova (modo MANUAL):
-        IDLE, NAVEGACAO e COLETA
+        Modo MANUAL: usado na prova
+        depois do primeiro alvo
     end note
     note right of BUSCA_ARTEFATO
-        Estados do modo AUTONOMO:
-        experimentais, não usados na prova
+        Modo AUTONOMO: experimental,
+        usado na prova até o primeiro alvo
     end note
 ```
 
-Na prova, o robô permaneceu em **MANUAL**. Pela lógica do agente, nesse modo o estado publicado é `IDLE` (parado) ou `NAVEGACAO` (em movimento); `COLETA` só é publicado quando o operador passa para MANUAL a partir de `ARTEFATO_ENCONTRADO`. Como o registro do artefato coletado foi feito no sistema oficial durante a prova é uma informação a confirmar ([PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md)). Pilotar em `NAVEGACAO` com modo `MANUAL` gera, por desenho do contrato, o alerta de autonomia para o juiz; o agente reporta esse estado com fidelidade.
+Segundo os integrantes, a prova começou em **AUTONOMO**; ao chegar ao primeiro alvo, o robô passou **automaticamente** para **MANUAL** e ficou nesse modo até o fim. Na versão de 09/12, a transição `ARTEFATO_ENCONTRADO → COLETA` exigia um comando do operador; a troca automática indica uma alteração posterior, que não pôde ser conferida no código.
+
+Pela lógica documentada do agente, em `MANUAL` o estado publicado é `IDLE` (parado) ou `NAVEGACAO` (em movimento); `COLETA` só é publicado quando o operador passa para MANUAL a partir de `ARTEFATO_ENCONTRADO`. Como o registro do artefato coletado foi feito no sistema oficial durante a prova é uma informação a confirmar ([PENDENCIAS_ENTREGA.md](PENDENCIAS_ENTREGA.md)). Pilotar em `NAVEGACAO` com modo `MANUAL` gera, por desenho do contrato, o alerta de autonomia para o juiz; o agente reporta esse estado com fidelidade.
 
 ## 2.9 Sequência de operação manual
 
@@ -252,4 +254,4 @@ flowchart TD
     P -- sim --> E["Para: ARTEFATO_ENCONTRADO<br/>mission: ENCONTRADA"]:::exp
 ```
 
-Parâmetros do `robo_agente.py` segundo a documentação de 09/12/2026. Testado com o ESP32 e as rodas no ar; não usado na prova. Ver [12. Navegação autônoma](12-navegacao-autonoma.md).
+Parâmetros do `robo_agente.py` segundo a documentação de 09/12/2026. Testado com o ESP32 e as rodas no ar, e usado na prova até o primeiro alvo, por relato dos integrantes. Ver [12. Navegação autônoma](12-navegacao-autonoma.md).

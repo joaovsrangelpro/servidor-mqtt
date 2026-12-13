@@ -1,17 +1,21 @@
 # Raspberry Pi do rover03
 
-O agente que roda no robô é o `robo_agente.py`, instalado como serviço systemd `rover-agente` no Raspberry Pi 3B. **O código ainda não foi copiado para este repositório**: ele existe apenas no Pi, em `~/rover/`. A documentação está em [docs/08-raspberry-pi.md](../docs/08-raspberry-pi.md).
+O agente que roda no robô é o `robo_agente.py`, instalado como serviço systemd `rover-agente` no Raspberry Pi 3B. **O código não está neste repositório**: ele ficou apenas no Pi, em `~/rover/`, e o grupo não tem mais acesso ao robô. Nenhuma cópia foi encontrada no notebook. A documentação está em [docs/08-raspberry-pi.md](../docs/08-raspberry-pi.md).
 
 | Arquivo | Situação |
 |---|---|
 | [`rover.env.example`](rover.env.example) | Modelo de configuração, somente com placeholders |
-| `robo_agente.py` | **Pendente**: copiar do Pi |
-| `instalar_pi.sh` | **Pendente**: copiar do Pi |
-| `rover-agente.service` | **Pendente**: copiar do Pi |
-| `segue_tag.py`, `teste_apriltag.py`, `calibrar_camera.py` | **Pendente**: copiar do Pi / notebook |
-| `calibracao.npz` | **Pendente**: copiar do Pi (não contém segredos) |
+| `robo_agente.py` | Indisponível |
+| `instalar_pi.sh` | Indisponível |
+| `rover-agente.service` | Indisponível |
+| `segue_tag.py`, `teste_apriltag.py`, `calibrar_camera.py` | Indisponível |
+| `calibracao.npz` | Indisponível. Refazer a calibração ao reproduzir |
 
-Para copiar, a partir da raiz do repositório no notebook (o Pi pede a senha do usuário):
+Para reproduzir o robô, é preciso reescrever o agente a partir da descrição em [8](../docs/08-raspberry-pi.md), [10](../docs/10-comunicacao-mqtt.md) e [12](../docs/12-navegacao-autonoma.md).
+
+## Se o Raspberry Pi ou o cartão SD for recuperado
+
+Copie os arquivos a partir da raiz do repositório (o Pi pede a senha do usuário):
 
 ```bash
 scp <usuario>@robotica1.local:'~/rover/{robo_agente.py,instalar_pi.sh,rover-agente.service,rover.env.exemplo,calibracao.npz}' raspberry_pi/

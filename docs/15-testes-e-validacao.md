@@ -88,8 +88,9 @@ Esses testes cobrem a ground station, o `yolo_gs.py` e o software de referência
 | YOLO com a câmera real | Peças sobre a mesa | `DOC`; `VID` 10/12 | **Parcialmente validado** | Uma cena, confiança instável |
 | Publicação automática de `detection` | Lógica com dados simulados | `AUD` | **Implementado, mas não validado** | Nunca publicou no broker oficial |
 | Modo autônomo com o robô suspenso | Tag na mesa, câmera na mão | `VID` 11/12, 10:30 | **Parcialmente validado** | Não é uma aproximação real |
-| Aproximação autônoma no chão | — | Nenhuma | **Implementado, mas não validado** | Giro invertido não compensado na autonomia |
-| Missão autônoma completa | — | Nenhuma | **Não concluído** | — |
+| Aproximação autônoma no chão | Uso na prova, até o primeiro alvo | `PROVA` (relato) | **Parcialmente validado** | Uma ocorrência, sem vídeo, log ou medida. Compensação do giro não conferida |
+| Passagem automática para `MANUAL` no alvo | Uso na prova | `PROVA` (relato) | **Parcialmente validado** | Uma ocorrência. Não consta da versão do agente de 09/12 |
+| Missão autônoma completa | — | Nenhuma | **Não concluído** | Depois do primeiro alvo, a prova foi manual |
 
 ### Alimentação
 
@@ -111,7 +112,7 @@ Esses testes cobrem a ground station, o `yolo_gs.py` e o software de referência
 | 11/12, 11:07 e 11:08 | Movimento e pás após a montagem | Sobre a bancada, com fonte |
 | 11/12, 11:48 | Robô no chão, com bateria | Controlado pela ground station |
 | 11/12, 13:30 a 13:35 | Captura e transporte no carpete | Uma captura bem-sucedida |
-| 11/12, 14:53 e 14:54 | **Competição** | Transporte e soltura da peça exótica |
+| 11/12, 14:53 e 14:54 | **Competição** | Transporte e soltura da peça exótica. A fase autônoma inicial não foi filmada |
 
 | Rodas suspensas | No chão, com bateria | Captura no carpete |
 |---|---|---|
@@ -119,7 +120,8 @@ Esses testes cobrem a ground station, o `yolo_gs.py` e o software de referência
 
 ## 15.5 Principais lacunas
 
-1. O `robo_agente.py` não tem testes automatizados neste repositório, e seu código não foi revisado.
+1. O `robo_agente.py` não tem testes automatizados neste repositório, e seu código não pôde ser revisado: o grupo não tem mais acesso ao robô.
 2. Nenhum teste mediu tempo de parada, latência do vídeo ou precisão de trajetória no robô final.
 3. A cadeia completa (robô, rede, servidor oficial e painel) só foi exercitada na prova.
-4. O modo autônomo e o YOLO nunca operaram juntos no chão.
+4. A aproximação autônoma no chão tem um único caso relatado, sem registro. O modo autônomo e o YOLO nunca operaram juntos no chão.
+5. As tensões dos reguladores não foram medidas.

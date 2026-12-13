@@ -24,7 +24,7 @@ flowchart LR
     BAT["Bateria LiPo 3S<br/>11,1 V, 4500 mAh"]:::ok
     SW["Chave geral"]:::ok
     DIST["Placa de distribuição<br/>conectores tipo XT60"]:::ok
-    REG["4x LM2596<br/>tensão e destino de cada um<br/>[A CONFIRMAR]"]:::pend
+    REG["4x LM2596<br/>tensão e destino de cada um<br/>não registrados"]:::pend
 
     BAT -- "conector tipo T" --> SW --> DIST --> REG
 
@@ -64,7 +64,7 @@ flowchart LR
     BAT --- GND
 ```
 
-Diagrama funcional (não é esquema elétrico com componentes passivos). As setas tracejadas indicam a divisão provável dos ramos. A ordem entre chave e distribuição e a ligação de cada regulador foram deduzidas das fotografias e precisam ser conferidas no robô.
+Diagrama funcional (não é esquema elétrico com componentes passivos). As setas tracejadas indicam a divisão provável dos ramos. A ordem entre chave e distribuição e a ligação de cada regulador foram deduzidas das fotografias. O grupo não tem mais acesso ao robô para conferi-las.
 
 ## 5.3 Pinagem do ESP32 (firmware final)
 
@@ -155,7 +155,7 @@ A alimentação embarcada foi identificada nas fotografias de 11/12/2026:
 | Chave geral | Alavanca, corpo laranja, "16A 250VAC" | Presente. Corrente nominal em CC não indicada |
 | Interruptor verde | Balancim redondo, I/O | Presente. Circuito comandado [A CONFIRMAR] |
 | Distribuição | Placa com conectores amarelos do tipo XT60 | Presente |
-| Conversores | 4 módulos LM2596 | Presentes. Tensões e cargas [A CONFIRMAR] |
+| Conversores | 4 módulos LM2596 | Presentes. Tensões não medidas; cargas não registradas |
 | Fusível | — | Não identificado |
 
 ![Quatro reguladores LM2596 no painel lateral](assets/photos/reguladores-lm2596-painel.jpg)
@@ -167,6 +167,17 @@ O que se pode afirmar sobre os ramos:
 - Uma bateria 3S carregada chega a 12,6 V. A DRV8833 aceita no máximo 10,8 V [DS], então **não pode ser ligada direto à bateria**. Sua tensão de alimentação na prova não foi registrada.
 - Uma das saídas dos reguladores termina em um plugue micro-USB, compatível com a entrada do Raspberry Pi.
 - Cada LM2596 fornece até 3 A [DS]. O Raspberry Pi 3B pede fonte de 2,5 A, e os dois MG996R travados somam cerca de 5 A [EST]. Um único módulo não cobre esse pico dos servos.
+
+**Divisão dos quatro módulos.** Não foi anotada, e não pode mais ser verificada. Um integrante supõe, de memória e sem certeza, que dois módulos alimentavam os motores, um para cada. Isso não identifica os motores: a HW-627 tem uma única entrada `VCC` para as duas pontes, o que não combina com um regulador para cada motor de tração. Se a lembrança se referir aos **servomotores**, a divisão seria esta:
+
+| Módulo | Carga provável | Base |
+|---|---|---|
+| 1 | Raspberry Pi | Plugue micro-USB visível nas fotografias |
+| 2 | Servo da pá inferior | Hipótese |
+| 3 | Servo da pá superior | Hipótese |
+| 4 | DRV8833 (os dois motores de tração) | Hipótese: ela precisa de um regulador, por causa do limite de 10,8 V |
+
+É uma divisão **compatível com os requisitos dos componentes, não a ligação confirmada** do robô.
 
 **Ao reproduzir o robô**, ajuste cada LM2596 em vazio, com multímetro, **antes** de ligar a carga: 5,1 V para o Raspberry Pi, 5 a 6 V para os servos e até 9 V para a DRV8833, tensão validada em bancada. Esses valores são os requisitos dos componentes, não as medições do robô original.
 

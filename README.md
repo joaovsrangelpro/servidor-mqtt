@@ -6,11 +6,14 @@
 
 *Robô após a competição, 11/12/2026. [Ver a galeria completa](docs/19-galeria.md).*
 
-O rover03 é um robô móvel teleoperado, com duas pás articuladas para coletar objetos. Ele usa um ESP32 para controlar motores e servos, um Raspberry Pi 3B para comunicação e vídeo, e uma ground station no navegador. Na competição de 11/12/2026, operado manualmente, **coletou uma peça da categoria `exotico`**.
+O rover03 é um robô móvel com duas pás articuladas para coletar objetos. Ele usa um ESP32 para controlar motores e servos, um Raspberry Pi 3B para comunicação e vídeo, e uma ground station no navegador. Na competição de 11/12/2026, chegou ao primeiro alvo em modo autônomo, passou para o controle manual e **coletou uma peça da categoria `exotico`**.
 
 ## Integrantes
 
-> **A preencher pelo grupo** ([pendências](docs/PENDENCIAS_ENTREGA.md)).
+- João Victor Rangel
+- Gabriel Fayad
+- Thiago Saavedra
+- Raphael Zylberman
 
 ## Contexto
 
@@ -94,8 +97,8 @@ Detalhes em [9. Ground station](docs/09-ground-station.md).
 
 | Modo | Descrição | Situação |
 |---|---|---|
-| Manual | Teleoperação por teclado ou botões | **Usado na competição** |
-| Autônomo | Busca e aproximação de AprilTags | Experimental. Testado só com o robô suspenso |
+| Manual | Teleoperação por teclado ou botões | **Usado na competição**, na maior parte da prova |
+| Autônomo | Busca e aproximação de AprilTags | Experimental. Usado na competição **até o primeiro alvo**, segundo os integrantes |
 | Detecção com YOLO | Identificação de artefatos na ground station | Experimental. Não usada na competição |
 
 ## Resultados na competição
@@ -107,7 +110,9 @@ Detalhes em [9. Ground station](docs/09-ground-station.md).
 | Vídeo do robô na ground station | ✅ |
 | Vídeo do robô no painel oficial | ❌ Causa não comprovada |
 | Câmera da arena na ground station | ❌ Provável falta de configuração |
-| YOLO e navegação autônoma | Não usados |
+| Aproximação autônoma do primeiro alvo, com passagem automática para manual | ✅ Uma vez, por relato dos integrantes |
+| Restante da prova em modo autônomo | Não tentado: operação manual |
+| Detecção com YOLO | Não usada |
 
 ![Transporte e soltura da peça](docs/assets/photos/competicao-sequencia.jpg)
 
@@ -115,10 +120,12 @@ Análise completa em [16. Resultados da competição](docs/16-resultados-da-comp
 
 ## Limitações conhecidas
 
-- O **código do agente do Raspberry Pi ainda não está neste repositório**. Sem ele, o robô não pode ser reproduzido por completo.
-- O firmware gira o robô ao contrário do comando. O painel compensa isso, mas o modo autônomo não.
+- O **código do agente do Raspberry Pi não está neste repositório** e o grupo não tem mais acesso ao robô. A documentação descreve o agente, mas o robô não pode ser reproduzido por completo.
+- As **tensões dos reguladores não foram medidas** e o destino de cada um não foi registrado.
+- O firmware gira o robô ao contrário do comando. O painel compensa isso na teleoperação. No modo autônomo não há compensação documentada ([12.6](docs/12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável)).
 - A tensão da bateria mostrada no painel não é real.
 - O chicote da bateria tem **as cores invertidas**. Leia [5.7.3](docs/05-projeto-eletrico.md#573-polaridade-do-conector-da-bateria) antes de ligar.
+- A montagem real usa **adaptações improvisadas** (cola quente, fita, pás serradas e coladas) e difere do modelo 3D. Veja a [lista de adaptações](ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real).
 - USB e Wi-Fi apresentaram instabilidade nos testes.
 
 Lista e propostas em [17. Limitações e trabalhos futuros](docs/17-limitacoes-e-trabalhos-futuros.md).
@@ -183,7 +190,9 @@ Passo a passo em [13. Instalação](docs/13-instalacao-e-configuracao.md) e [14.
 | [17. Limitações e trabalhos futuros](docs/17-limitacoes-e-trabalhos-futuros.md) | Prioridades |
 | [18. Solução de problemas](docs/18-solucao-de-problemas.md) | Diagnóstico por sintoma |
 | [19. Galeria](docs/19-galeria.md) | Fotografias |
-| [Pendências da entrega](docs/PENDENCIAS_ENTREGA.md) | O que falta confirmar |
+| [Especificações de montagem (modelo 3D)](ENG4061%20-%20especificacoes%20de%20montagem.md) | Peças impressas, parafusos e diferenças para o robô real |
+| [Modelos 3D](cad/README.md) | Arquivos STL |
+| [Pendências da entrega](docs/PENDENCIAS_ENTREGA.md) | O que falta confirmar e o que não pode mais ser verificado |
 
 Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COMANDOS.md), [YOLO na ground station](docs/YOLO_GS.md), [melhorias do YOLO](docs/YOLO_MELHORIAS.md) e [documentação legada](docs/legado/README.md).
 
@@ -193,6 +202,7 @@ Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COM
 ├── README.md
 ├── COMANDOS.md                 Guia de comandos da ground station
 ├── contrato_competicao.md      Contrato oficial da competição
+├── cad/                        Modelos 3D das peças impressas (STL)
 ├── config/                     Configurações da ground station e do YOLO
 ├── docs/                       Documentação técnica
 │   ├── assets/photos/          Fotografias
@@ -200,7 +210,7 @@ Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COM
 ├── firmware/
 │   ├── rover03_v3/             Firmware usado no robô
 │   └── esp32/                  Firmware de referência (não usado no robô)
-├── raspberry_pi/               Configuração do agente do robô (código pendente)
+├── raspberry_pi/               Configuração do agente do robô (código indisponível)
 ├── rover/                      Ground station e agente de referência
 ├── scripts/                    Simulação, broker local e testes
 ├── tests/                      Testes automatizados

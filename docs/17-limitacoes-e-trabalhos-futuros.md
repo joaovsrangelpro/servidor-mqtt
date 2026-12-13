@@ -8,13 +8,13 @@ Nada nesta página foi implementado. São propostas baseadas nos problemas obser
 
 | Área | Limitação |
 |---|---|
-| Autonomia | Não validada no chão. O giro invertido impede o alinhamento com a tag |
+| Autonomia | Uma única aproximação bem-sucedida no chão, por relato. Compensação do giro invertido não conferida. Sem missão completa |
 | YOLO | Não integrado à operação manual; pouco testado com peças reais |
 | Vídeo | Sem publicação comprovada no servidor oficial |
-| Energia | Bateria sem medição, chicote com cores invertidas, fusível não identificado |
+| Energia | Bateria sem medição, tensões e destinos dos reguladores não registrados, chicote com cores invertidas, fusível não identificado |
 | Comunicação | USB e Wi-Fi instáveis, sem causa comprovada |
-| Mecânica | Pás ajustadas à mão, câmera presa com fita, ângulos não calibrados |
-| Reprodutibilidade | Código do agente, CAD e pesos do YOLO fora do repositório |
+| Mecânica | Montagem final com improvisos: pás serradas e coladas, servos com cola quente, câmera e bateria com fita, ângulos não calibrados ([lista de adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real)) |
+| Reprodutibilidade | Código do agente indisponível, sem acesso ao robô; pesos do YOLO fora do repositório; STL das pás sem os ajustes finais |
 
 ## 17.2 Indispensáveis para a confiabilidade
 
@@ -22,9 +22,9 @@ Em ordem de prioridade:
 
 | # | Melhoria | Problema que resolve | Proposta | Como verificar |
 |---|---|---|---|---|
-| 1 | Versionar o agente do Pi | O robô não pode ser reproduzido nem revisado | Copiar o `robo_agente.py` e os arquivos associados, sem o `rover.env` | Instalar em um cartão SD limpo só com o repositório |
+| 1 | Versionar o agente do Pi | O robô não pode ser reproduzido nem revisado | Se o cartão SD for recuperado, copiar o `robo_agente.py` e os arquivos associados, sem o `rover.env`. Caso contrário, reescrever o agente a partir de [8](08-raspberry-pi.md) e [12](12-navegacao-autonoma.md) | Instalar em um cartão SD limpo só com o repositório |
 | 2 | Refazer o chicote da bateria e instalar fusível | Risco de inversão de polaridade e de curto | Vermelho no positivo, preto no negativo, fusível junto à bateria | Multímetro em cada ponto |
-| 3 | Corrigir o giro no firmware | Autonomia gira para o lado errado | Gravar `historico/main_v3_correcao_lados.cpp` com os limites das pás e **desfazer a compensação do painel ao mesmo tempo** | `teste_giro.py` com rodas no ar e depois no chão |
+| 3 | Corrigir o giro no firmware | Giro oposto ao comando, compensado fora do firmware | Gravar `historico/main_v3_correcao_lados.cpp` com os limites das pás e **desfazer a compensação do painel ao mesmo tempo**, além da do agente, se existir | `teste_giro.py` com rodas no ar e depois no chão |
 | 4 | Separar as alimentações | Possível causa do reset do USB | Regulador dedicado ao Pi; ramo próprio para os servos, com folga para cerca de 5 A; terra em estrela | `vcgencmd get_throttled` e `dmesg` com as pás em movimento |
 | 5 | Medir a bateria | LiPo pode descarregar demais sem aviso | Divisor no GPIO 34 para 12,6 V e faixa 3S no agente; alarme de célula | Comparar com multímetro |
 | 6 | Um único perfil de competição | Station iniciada com o arquivo de bancada | Script de inicialização com configuração fixa e verificação de `arena_url` | Ensaio completo na véspera |

@@ -32,7 +32,7 @@ K = \begin{bmatrix} f_x & 0 & c_x \\ 0 & f_y & c_y \\ 0 & 0 & 1 \end{bmatrix}
   = \begin{bmatrix} 820{,}09 & 0 & 339{,}27 \\ 0 & 824{,}42 & 262{,}83 \\ 0 & 0 & 1 \end{bmatrix}\ \text{px}
 $$
 
-Os coeficientes de distorção (`dist`) estão no arquivo `calibracao.npz`, ainda não copiado para o repositório. O campo de visão horizontal implícito é $2\arctan(320/820{,}09) \approx 42{,}6^\circ$ [estimativa a partir de K].
+Os coeficientes de distorção (`dist`) estão no arquivo `calibracao.npz`, que ficou no Pi e não está disponível. Para reproduzir o sistema, refaça a calibração. O campo de visão horizontal implícito é $2\arctan(320/820{,}09) \approx 42{,}6^\circ$ [estimativa a partir de K].
 
 ## 11.2 Detecção de AprilTags, distância e pose
 
@@ -176,7 +176,7 @@ set -a; . ./.env; set +a; .venv-vision/bin/python yolo_gs.py --modo oficial --mo
 
 **Validado:** carregamento do modelo, inferência sobre o RTSP real do Pi por 40 s sem falso positivo na bancada, lógica de decisão e não repetição (14 testes unitários, executados nesta auditoria), associação à tag e exibição na station em broker isolado. **Não validado:** episódio com artefato físico diante do robô e com o agente entrando de fato em `ARTEFATO_ENCONTRADO`; publicação no broker oficial; latência ponta a ponta.
 
-**Dependência da autonomia.** O gatilho da publicação é o estado `ARTEFATO_ENCONTRADO`, que só ocorre no modo autônomo. Em operação totalmente manual, como na prova, o `yolo_gs.py` não publicaria nenhuma detecção.
+**Dependência da autonomia.** O gatilho da publicação é o estado `ARTEFATO_ENCONTRADO`, que só ocorre no modo autônomo. Em operação manual, o `yolo_gs.py` não publica nenhuma detecção. Na prova houve uma aproximação autônoma, mas o YOLO não estava em uso.
 
 ## 11.7 Limitações
 

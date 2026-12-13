@@ -8,7 +8,7 @@ A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirma
 
 | Item | Resultado |
 |---|---|
-| Participação | O rover03 operou na arena, controlado manualmente |
+| Participação | O rover03 operou na arena: modo autônomo até o primeiro alvo e manual no restante |
 | Coleta | **Uma peça da categoria `exotico`** |
 | Transporte e soltura | Registrados em vídeo |
 | MQTT com o servidor oficial | Funcionou: estados atualizados e artefatos registrados |
@@ -16,7 +16,7 @@ A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirma
 | Câmera do robô no painel oficial | **Não funcionou** |
 | Câmera da arena na ground station | **Não funcionou** |
 | YOLO | Não usado |
-| Navegação autônoma | Não usada |
+| Navegação autônoma | **Funcionou até o primeiro alvo**, com passagem automática para o modo manual (relato dos integrantes). Não usada depois disso |
 
 ![Peça exótica entre as pás, na arena](assets/photos/competicao-captura.jpg)
 
@@ -28,23 +28,25 @@ A competição ocorreu em **11/12/2026**. Esta página separa o que foi confirma
 |---|---|
 | Robô | Montagem descrita em [4](04-projeto-mecanico.md), com bateria LiPo 3S |
 | Firmware | V3 com limites de 90° e 45° (gravação a confirmar, ver [7.10](07-firmware-esp32.md#710-versões-do-firmware)) |
-| Agente | `robo_agente.py`, em `MANUAL` |
+| Agente | `robo_agente.py`: `AUTONOMO` até o primeiro alvo, depois `MANUAL`. Versão exata não disponível |
 | Ground station | Este repositório, em um MacBook, com `--video` |
 | Rede | `ARENA-5G`, operando em 2437 MHz |
 | Servidor | `192.168.50.3`, MQTT na porta 1883 |
 
 ## 16.3 Estratégia
 
-O grupo priorizou a **operação manual**. A decisão é coerente com o estado do projeto naquele dia:
+O grupo usou a **autonomia para chegar ao primeiro alvo**, com troca automática para o modo manual, e a **operação manual** para a coleta e todo o restante. A combinação é coerente com o estado do projeto naquele dia:
 
 - a montagem final terminou poucas horas antes da prova, e a pá inferior foi cortada às 11:17;
-- a autonomia só havia sido testada com o robô suspenso, e o giro invertido do firmware não é compensado nesse modo;
-- o YOLO depende do estado `ARTEFATO_ENCONTRADO`, que só ocorre em modo autônomo;
+- os testes de autonomia registrados antes da prova foram com o robô suspenso;
+- o YOLO depende do estado `ARTEFATO_ENCONTRADO`, que só ocorre em modo autônomo, e nunca havia sido testado com o robô no chão;
 - a teleoperação já havia funcionado no chão, com bateria, às 11:48 e às 13:30.
 
-**O custo da escolha:** o contrato prevê autonomia em parte da missão. Pilotar em `NAVEGACAO` no modo `MANUAL` gera alerta para o juiz e penalidade de tempo, e os bônus ligados a detecção e autonomia não ficam acessíveis. A penalidade efetivamente aplicada não foi informada.
+**O custo da escolha:** o contrato prevê autonomia também nas navegações seguintes. Pilotar em `NAVEGACAO` no modo `MANUAL` gera alerta para o juiz e penalidade de tempo, e sem o YOLO os bônus ligados à detecção não ficam acessíveis. As penalidades e os bônus efetivamente aplicados não foram informados.
 
 ## 16.4 O que funcionou
+
+**Aproximação autônoma do primeiro alvo.** Segundo os integrantes, o robô chegou ao primeiro alvo em modo autônomo e passou sozinho para o modo manual. Foi a primeira aproximação autônoma no chão de que se tem registro, e é um relato: os vídeos disponíveis começam com a peça já presa. Os limites dessa evidência estão em [12.5](12-navegacao-autonoma.md#125-situação-da-validação) e [12.6](12-navegacao-autonoma.md#126-o-que-falta-para-uma-autonomia-confiável).
 
 **Coleta, transporte e soltura.** Os vídeos das 14:53 e 14:54 mostram a peça vermelha presa entre as pás, o deslocamento até uma região delimitada por fita vermelha, a abertura das pás e o recuo, com a peça no piso.
 
@@ -119,6 +121,7 @@ A retransmissão passou no teste automatizado com um servidor local e autentica�
 2. **Congelar a configuração.** Um comando único de inicialização para a prova, testado na véspera, evitaria usar o arquivo de bancada.
 3. **Ensaiar com o servidor oficial.** O vídeo com destino externo precisa de um teste na rede real, com o painel dos juízes aberto.
 4. **Guardar logs.** Sem registros, a falha do WHIP não pôde ser explicada.
-5. **Corrigir na origem.** Compensar o giro no painel resolveu a teleoperação, mas manteve a autonomia inutilizável no chão.
+5. **Corrigir na origem.** Compensar o giro no painel resolveu a teleoperação, mas deixou a autonomia dependente de outra correção, que não ficou documentada.
 6. **Simplificar ajudou.** Reduzir o mecanismo de três para dois graus de liberdade tornou viável montá-lo e operá-lo a tempo.
-7. **Ter um plano manual confiável** permitiu coletar uma peça mesmo sem YOLO e sem autonomia.
+7. **Dividir a tarefa entre autonomia e operador** funcionou. O robô se aproximou sozinho do primeiro alvo, e a coleta manual não dependeu do YOLO nem de ajuste fino da parada.
+8. **Versionar o código do robô.** O agente ficou só no Raspberry Pi. Sem acesso ao robô, a versão usada na prova não pode ser revisada nem entregue.
