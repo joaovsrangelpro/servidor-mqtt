@@ -31,4 +31,6 @@ firmware/esp32/hardware.local.h
 
 # Arquivos grandes mantidos fora do Git (datasets, pacotes e saídas de treino)
 *.zip
+# Dataset do YOLO entregue com o projeto
+!ENG4061 - Object Detection.v1i.yolov11.zip
 runs/

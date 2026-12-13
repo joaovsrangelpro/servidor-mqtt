@@ -200,6 +200,7 @@ Passo a passo em [13. Instalação](docs/13-instalacao-e-configuracao.md) e [14.
 | [19. Galeria](docs/19-galeria.md) | Fotografias |
 | [Especificações de montagem (modelo 3D)](ENG4061%20-%20especificacoes%20de%20montagem.md) | Peças impressas, parafusos e diferenças para o robô real |
 | [Modelos 3D](cad/README.md) | Arquivos STL |
+| [Modelos YOLO](models/README.md) e [dataset](ENG4061%20-%20Object%20Detection.v1i.yolov11.zip) | Pesos treinados e 606 imagens rotuladas |
 | [Pendências da entrega](docs/PENDENCIAS_ENTREGA.md) | O que falta confirmar e o que não pode mais ser verificado |
 
 Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COMANDOS.md), [YOLO na ground station](docs/YOLO_GS.md), [melhorias do YOLO](docs/YOLO_MELHORIAS.md) e [documentação legada](docs/legado/README.md).
@@ -219,6 +220,7 @@ Complementos: [contrato oficial](contrato_competicao.md), [guia de comandos](COM
 │   ├── rover03_v3/             Firmware usado no robô
 │   └── esp32/                  Firmware de referência (não usado no robô)
 ├── models/                     Modelos YOLO treinados
+├── ENG4061 - Object Detection….zip   Dataset do YOLO (606 imagens)
 ├── raspberry_pi/               Configuração do agente do robô (código indisponível)
 ├── rover/                      Ground station e agente de referência
 ├── scripts/                    Simulação, broker local e testes

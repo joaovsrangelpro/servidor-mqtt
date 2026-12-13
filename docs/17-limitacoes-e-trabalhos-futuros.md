@@ -14,7 +14,7 @@ Nada nesta página foi implementado. São propostas baseadas nos problemas obser
 | Energia | Bateria sem medição, tensões e destinos dos reguladores não registrados, chicote com cores invertidas, fusível não identificado |
 | Comunicação | USB e Wi-Fi instáveis, sem causa comprovada |
 | Mecânica | Montagem final com improvisos: pás serradas e coladas, servos com cola quente, câmera e bateria com fita, ângulos não calibrados ([lista de adaptações](../ENG4061%20-%20especificacoes%20de%20montagem.md#8-do-modelo-ao-robô-real)) |
-| Reprodutibilidade | Código do agente indisponível, sem acesso ao robô; dataset do YOLO fora do repositório; STL das pás sem os ajustes finais |
+| Reprodutibilidade | Código do agente indisponível, sem acesso ao robô; dataset do YOLO na versão 1, e não na 2, usada no treino; STL das pás sem os ajustes finais |
 
 ## 17.2 Indispensáveis para a confiabilidade
 

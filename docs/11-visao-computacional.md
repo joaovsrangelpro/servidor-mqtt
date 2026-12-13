@@ -185,4 +185,4 @@ set -a; . ./.env; set +a; .venv-vision/bin/python yolo_gs.py --modo oficial --mo
 - Câmera com baixa saturação e estouro de brancos no laboratório; exposição da câmera USB não ajustada (`v4l2-ctl`), o que também afetaria a AprilTag.
 - Teste real pequeno e sem peças coloridas; falsos positivos em cenas fora da arena (painéis com fendas, bolsas, notebooks).
 - Rótulos ausentes (peças ao fundo sem caixa) não foram corrigidos, apenas rótulos errados.
-- O dataset de treino não está no repositório. Os dois modelos principais estão, então é possível usar a detecção, mas não repetir o treinamento.
+- O [dataset do repositório](../ENG4061%20-%20Object%20Detection.v1i.yolov11.zip) é a versão 1 (32 classes). O modelo original foi treinado com a versão 2 (30 classes), então um novo treinamento não reproduz exatamente os mesmos pesos.
