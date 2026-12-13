@@ -16,6 +16,8 @@ __pycache__/
 /.vscode/c_cpp_properties.json
 /.vscode/launch.json
 config/*.local.*
+# Broker de simulação: só escuta em 127.0.0.1 e não tem credenciais
+!config/mosquitto.local.conf
 firmware/esp32/hardware.local.h
 *.local.csv
 
